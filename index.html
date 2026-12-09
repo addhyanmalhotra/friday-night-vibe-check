@@ -662,68 +662,6 @@
         options: [
           {
             letter: 'A',
-            title: 'Girl Dinner Enthusiast',
-            sub: 'Small bite, shared app and ice cream for main course',
-            scores: { muro: 2, uru: 2, pecos: 1, wip: 2 },
-          },
-          {
-            letter: 'B',
-            title: 'Full-on professional motu-maxer',
-            sub: 'No such thing as "just a salad", here for serious carbs and zero regrets',
-            scores: { mayuri: 3, pizza23: 3, wip: 2 },
-          },
-          {
-            letter: 'C',
-            title: 'I\'m not hungry, I\'ll just have a bite of yours',
-            sub: '(and then eats 60% of it)',
-            scores: { wip: 3, pizza23: 2, muro: 1 },
-          },
-          {
-            letter: 'D',
-            title: 'Bitch are you calling me fat?',
-            sub: 'Valid question. Proceeding with extreme caution.',
-            scores: { wip: 3, muro: 2, pizza23: 1 },
-          },
-        ],
-      },
-      {
-        id: 'q2',
-        badge: '🍄 POWER UP!',
-        question: 'Can she survive Silk Board at 7:00 PM on a Friday?',
-        options: [
-          {
-            letter: 'A',
-            title: 'No. Keep me South',
-            sub: 'If I see a red tail-light on ORR, I\'m going home',
-            scores: { mayuri: 4, uru: 3, wip: 1 },
-          },
-          {
-            letter: 'B',
-            title: 'I\'ll brave the flyover for 25 mins',
-            sub: 'You\'re cute, but not 45-minutes-on-ORR cute',
-            scores: { wip: 4, pizza23: 2, uru: 2 },
-          },
-          {
-            letter: 'C',
-            title: 'Silk Board builds character',
-            sub: 'Put on a playlist and let\'s go into town',
-            scores: { muro: 3, wip: 3, pecos: 2, pizza23: 2 },
-          },
-          {
-            letter: 'D',
-            title: 'Hard pass on Friday traffic',
-            sub: 'Let\'s reschedule for a breezy weekend afternoon',
-            scores: { culture: 6 },
-          },
-        ],
-      },
-      {
-        id: 'q3',
-        badge: '🐢 TURTLE STOMPED!',
-        question: 'Friday Night Vibe Check: Dress up or dress down?',
-        options: [
-          {
-            letter: 'A',
             title: 'Full-blown fit check',
             sub: 'I want an excuse to dress up a little',
             scores: { wip: 4, muro: 3 },
@@ -2135,21 +2073,6 @@
       resetGame();
       showScreen('game');
       startBGM();
-    });
-
-    document.getElementById('btn-game-exit').addEventListener('click', () => {
-      gameState.active = false;
-      showScreen('landing');
-    });
-
-    document.getElementById('btn-sound-toggle').addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      document.getElementById('btn-sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
-    });
-
-    document.getElementById('btn-retake').addEventListener('click', () => {
-      resetGame();
-      showScreen('game');
     });
 
     window.addEventListener('resize', () => {
