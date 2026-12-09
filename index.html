@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Friday Night Vibe Check • Bengaluru</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display, Inter, and Press Start 2P for 8-bit Mario HUD -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            pixel: ['"Press Start 2P"', 'monospace'],
+          },
+          colors: {
+            espresso: '#130F0E',
+            charcoal: '#1D1716',
+            card: '#241D1B',
+            cream: '#F6EFE6',
+            muted: '#B8ACA0',
+            wine: '#9E2A3B',
+            wineLight: '#C84356',
+            terracotta: '#D1603D',
+            amberGold: '#E5A952',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Warm cocktail-bar dark aesthetic */
+    body {
+      background-color: #130F0E;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(158, 42, 59, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(229, 169, 82, 0.12), transparent 45%);
+      color: #F6EFE6;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+
+    /* Smooth screen entrance animation */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-enter {
+      animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Subtle pulse for calculating screen */
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    .animate-gentle-pulse {
+      animation: gentlePulse 1.4s ease-in-out infinite;
+    }
+
+    /* Retro arcade button styling */
+    .arcade-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+
+    .arcade-btn:active,
+    .arcade-btn.is-pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    /* Crisp pixelated canvas rendering */
+    #mario-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      touch-action: none;
+    }
+
+    /* Subtle retro CRT scanlines for the game viewport */
+    .crt-scanlines {
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.16) 3px,
+        rgba(0, 0, 0, 0.16) 4px
+      );
+      pointer-events: none;
+    }
+
+    /* Authentic 8-bit NES dialog box border & shadow */
+    .pixel-box {
+      background-color: #120D1D;
+      border: 3px solid #F6EFE6;
+      box-shadow:
+        0 0 0 3px #120D1D,
+        0 0 0 6px #E5A952,
+        0 14px 36px rgba(0, 0, 0, 0.85);
+      border-radius: 4px;
+    }
+
+    /* 8-bit retro option button */
+    .pixel-opt {
+      background-color: #1D152C;
+      border: 2px solid #4A3B63;
+      box-shadow: 0 3px 0 #0B0712;
+      border-radius: 4px;
+      transition: transform 0.08s ease, border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .pixel-opt:hover,
+    .pixel-opt:focus-visible {
+      background-color: #2D1E42;
+      border-color: #E5A952;
+      outline: none;
+    }
+
+    .pixel-opt:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0B0712;
+    }
+
+    /* Blinking arcade selector arrow */
+    @keyframes pixelBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+
+    .pixel-cursor {
+      opacity: 0;
+      transition: opacity 0.1s ease;
+    }
+
+    .pixel-opt:hover .pixel-cursor,
+    .pixel-opt:focus-visible .pixel-cursor {
+      opacity: 1;
+      animation: pixelBlink 0.7s steps(2, start) infinite;
+    }
+
+    /* Snappy 8-bit pop-in animation */
+    @keyframes pixelPopIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .animate-pixel-pop {
+      animation: pixelPopIn 0.16s steps(4, end) forwards;
+    }
+
+    /* Custom scrollbar for modals */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1D1716;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3D312E;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col items-center justify-center px-3.5 sm:px-4 py-5 sm:py-8 selection:bg-wine selection:text-cream">
+
+  <!-- Main Mobile-First Container -->
+  <main id="app-container" class="w-full max-w-[520px] relative">
+
+    <!-- ==================== 1. LANDING SCREEN ==================== -->
+    <section id="screen-landing" class="animate-enter bg-charcoal/90 backdrop-blur-md border border-cream/10 rounded-3xl p-7 sm:p-9 shadow-2xl relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-wine via-terracotta to-amberGold"></div>
+
+      <div class="flex flex-col items-start">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-semibold tracking-[0.14em] uppercase bg-wine/20 text-amberGold border border-amberGold/25 mb-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-amberGold animate-pulse"></span>
+          FRIDAY 7:00 PM+ • FOR ARISHA
+        </span>
+
+        <h1 class="font-serif text-4xl sm:text-[42px] leading-[1.12] font-semibold text-cream tracking-tight mb-4">
+          The Friday Night <span class="italic text-amberGold">Vibe Check</span>
+        </h1>
+
+        <p class="text-muted text-[15px] leading-relaxed mb-6">
+          Hey <span class="text-cream font-medium">Arisha</span> — Addhyan refuses to ask <span class="text-cream/90 italic">"where do you wanna go?"</span>, so guide a very djanky Mario past 3 obstacles (and Silk Board) to unlock Friday night's plan.
+        </p>
+
+        <!-- Mini stage preview pills -->
+        <div class="w-full grid grid-cols-4 gap-2 mb-7">
+          <div class="bg-card/80 border border-cream/10 rounded-xl p-2.5 text-center">
+            <div class="text-base mb-0.5">❓</div>
+            <div class="text-[10px] font-semibold text-muted uppercase tracking-wide">Block</div>
+          </div>
+          <div class="bg-card/80 border border-cream/10 rounded-xl p-2.5 text-center">
+            <div class="text-base mb-0.5">🍄</div>
+            <div class="text-[10px] font-semibold text-muted uppercase tracking-wide">Shroom</div>
+          </div>
+          <div class="bg-card/80 border border-cream/10 rounded-xl p-2.5 text-center">
+            <div class="text-base mb-0.5">🐢</div>
+            <div class="text-[10px] font-semibold text-muted uppercase tracking-wide">Turtle</div>
+          </div>
+          <div class="bg-card/80 border border-amberGold/25 rounded-xl p-2.5 text-center">
+            <div class="text-base mb-0.5">🏁</div>
+            <div class="text-[10px] font-semibold text-amberGold uppercase tracking-wide">Flag</div>
+          </div>
+        </div>
+
+        <!-- Primary CTA -->
+        <button
+          id="btn-start"
+          type="button"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-wine to-terracotta hover:from-wineLight hover:to-terracotta text-cream font-semibold text-base tracking-wide shadow-lg shadow-wine/30 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>Press Start to Play</span>
+          <span aria-hidden="true" class="text-lg">→</span>
+        </button>
+
+        <div class="w-full mt-6 pt-5 border-t border-cream/10 flex items-center justify-between text-xs text-muted">
+          <span>Curated by Addhyan</span>
+          <button
+            type="button"
+            onclick="openSpotsModal()"
+            class="text-amberGold/90 hover:text-amberGold underline underline-offset-4 transition-colors cursor-pointer py-1"
+          >
+            Peek all 7 spots
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. DJANKY MARIO GAME SCREEN ==================== -->
+    <section id="screen-game" class="hidden bg-charcoal/95 backdrop-blur-md border border-cream/10 rounded-3xl p-4 sm:p-5 shadow-2xl relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-wine via-terracotta to-amberGold"></div>
+
+      <!-- Arcade HUD Header -->
+      <div class="flex items-center justify-between gap-2 mb-3 pt-1">
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-game-exit"
+            type="button"
+            class="text-xs font-medium text-muted hover:text-cream transition-colors px-2 py-1 rounded-lg bg-card border border-cream/10 cursor-pointer"
+          >
+            ← Menu
+          </button>
+          <div class="flex flex-col leading-tight">
+            <span class="font-pixel text-[8px] sm:text-[9px] text-amberGold tracking-wider">
+              ARISHA • 1-1
+            </span>
+            <span id="hud-score" class="font-pixel text-[8px] text-cream/85 tracking-widest mt-0.5">
+              SCORE 0000
+            </span>
+          </div>
+        </div>
+
+        <!-- Stage progress dots + Sound toggle -->
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 bg-espresso/80 px-2.5 py-1.5 rounded-full border border-cream/10">
+            <span id="hud-dot-0" class="w-2.5 h-2.5 rounded-full bg-cream/20 transition-colors" title="Q1: ? Block"></span>
+            <span id="hud-dot-1" class="w-2.5 h-2.5 rounded-full bg-cream/20 transition-colors" title="Q2: Mushroom"></span>
+            <span id="hud-dot-2" class="w-2.5 h-2.5 rounded-full bg-cream/20 transition-colors" title="Q3: Turtle"></span>
+            <span id="hud-dot-3" class="text-[10px] leading-none opacity-35 transition-opacity" title="Flagpole">🏁</span>
+          </div>
+          <button
+            id="btn-sound-toggle"
+            type="button"
+            aria-label="Toggle retro sound"
+            class="w-8 h-8 rounded-full bg-card border border-cream/10 text-sm flex items-center justify-center hover:border-amberGold/40 transition-colors cursor-pointer"
+          >
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Objective Prompt Bar -->
+      <div class="mb-3 px-3.5 py-2 rounded-xl bg-espresso/90 border border-amberGold/25 flex items-center justify-between gap-2">
+        <span id="game-objective-text" class="text-xs sm:text-[13px] font-medium text-cream">
+          Jump &amp; headbutt the <span class="text-amberGold font-semibold">? Block</span>!
+        </span>
+        <span class="hidden sm:inline text-[10px] text-muted shrink-0">
+          ← → / Space
+        </span>
+      </div>
+
+      <!-- Responsive Canvas Frame -->
+      <div id="canvas-wrapper" class="w-full aspect-[16/10] rounded-2xl overflow-hidden border-2 border-cream/15 bg-[#120d1d] shadow-inner relative">
+        <canvas id="mario-canvas"></canvas>
+        <div class="crt-scanlines absolute inset-0"></div>
+      </div>
+
+      <!-- Tactile Arcade Controls (Outside Canvas) -->
+      <div class="mt-4 flex items-center justify-between gap-3 px-1">
+        <!-- Left / Right D-Pad -->
+        <div class="flex items-center gap-2.5">
+          <button
+            id="ctrl-left"
+            type="button"
+            aria-label="Move Left"
+            class="arcade-btn w-14 h-14 sm:w-16 sm:h-14 rounded-2xl bg-card border border-cream/15 text-cream text-xl font-bold flex items-center justify-center cursor-pointer"
+          >
+            ◀
+          </button>
+          <button
+            id="ctrl-right"
+            type="button"
+            aria-label="Move Right"
+            class="arcade-btn w-14 h-14 sm:w-16 sm:h-14 rounded-2xl bg-card border border-cream/15 text-cream text-xl font-bold flex items-center justify-center cursor-pointer"
+          >
+            ▶
+          </button>
+        </div>
+
+        <!-- Jump Button -->
+        <button
+          id="ctrl-jump"
+          type="button"
+          aria-label="Jump"
+          class="arcade-btn flex-1 max-w-[160px] h-14 rounded-2xl bg-gradient-to-b from-wineLight to-wine border border-amberGold/40 text-cream font-pixel text-xs tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <span>JUMP</span>
+          <span class="text-sm font-sans">▲</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. CALCULATING SCREEN ("READING THE ROOM") ==================== -->
+    <section id="screen-calculating" class="hidden bg-charcoal/90 backdrop-blur-md border border-cream/10 rounded-3xl p-10 sm:p-12 shadow-2xl text-center">
+      <div class="flex flex-col items-center justify-center py-8">
+        <div class="w-16 h-16 rounded-2xl bg-wine/20 border border-amberGold/30 flex items-center justify-center mb-6 animate-gentle-pulse shadow-lg shadow-wine/20">
+          <!-- Wine Glass SVG Icon -->
+          <svg class="w-8 h-8 text-amberGold" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-17h10l-1 7a4 4 0 01-8 0L7 4z" />
+          </svg>
+        </div>
+        <h3 class="font-serif text-2xl text-cream mb-2">Reading the room...</h3>
+        <p id="calc-status-text" class="text-sm text-amberGold/90 font-medium min-h-[20px]">
+          Checking Silk Board traffic...
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 4. RESULTS SCREEN ==================== -->
+    <section id="screen-results" class="hidden animate-enter space-y-4">
+
+      <!-- Persona Reveal Banner (Strictly decoupled from individual venue cards) -->
+      <div class="bg-gradient-to-br from-wine/35 via-charcoal to-charcoal border border-amberGold/30 rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-wine via-terracotta to-amberGold"></div>
+        <span class="inline-block text-[11px] font-semibold tracking-[0.16em] uppercase text-amberGold mb-2">
+          Arisha's Friday Vibe Persona
+        </span>
+        <h2 id="result-persona-title" class="font-serif text-3xl sm:text-4xl font-semibold text-cream leading-tight mb-2">
+          <!-- Persona Title -->
+        </h2>
+        <p id="result-persona-subtitle" class="text-sm text-cream/80 leading-relaxed">
+          <!-- Persona 1-liner -->
+        </p>
+      </div>
+
+      <!-- Instruction Hint -->
+      <div class="flex items-center justify-between px-1 pt-1">
+        <p class="text-xs font-medium text-muted uppercase tracking-wider">
+          Tap a card to lock in your pick
+        </p>
+        <span class="text-[11px] text-amberGold/80">1 Primary + 1 Backup</span>
+      </div>
+
+      <!-- Venue Cards Container (Top Pick + Solid Backup) -->
+      <div id="result-cards-container" class="space-y-3.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Interactive Lock-In Footer -->
+      <div class="bg-charcoal/90 border border-cream/10 rounded-3xl p-5 shadow-xl space-y-3">
+        <a
+          id="btn-whatsapp-result"
+          href="https://wa.me/919632601656"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-[#1E8E5A] to-[#25D366] hover:from-[#22A367] hover:to-[#2BE06E] text-espresso font-bold text-sm sm:text-base shadow-lg shadow-[#25D366]/20 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2.5 cursor-pointer"
+        >
+          <!-- WhatsApp SVG Icon -->
+          <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .1 5.36.1 11.96c0 2.11.55 4.17 1.6 5.99L0 24l6.22-1.63a11.9 11.9 0 005.84 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.19-1.24-6.19-3.51-8.42zM12.07 21.84h-.01a9.9 9.9 0 01-5.04-1.38l-.36-.21-3.69.97.99-3.6-.24-.37a9.87 9.87 0 01-1.52-5.29c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 012.89 7c0 5.45-4.44 9.87-9.9 9.87zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+          </svg>
+          <span>Send Result to Addhyan</span>
+        </a>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            id="btn-retake"
+            type="button"
+            class="py-3 px-4 rounded-xl bg-card hover:bg-cream/10 border border-cream/10 text-cream/90 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+          >
+            ↺ Play Again
+          </button>
+          <button
+            type="button"
+            onclick="openSpotsModal()"
+            class="py-3 px-4 rounded-xl bg-card hover:bg-cream/10 border border-cream/10 text-amberGold/90 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+          >
+            Peek All 7 Spots
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== IN-GAME 8-BIT QUESTION DIALOG ==================== -->
+  <div
+    id="question-modal"
+    class="fixed inset-0 z-40 hidden items-center justify-center bg-[#0B0712]/85 p-3.5 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="w-full max-w-[460px] max-h-[90vh] overflow-y-auto pixel-box p-4 sm:p-5 animate-pixel-pop relative">
+      <!-- Retro Top Status Strip -->
+      <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b-2 border-dashed border-[#4A3B63]">
+        <div class="flex items-center gap-2.5">
+          <div id="qmodal-sprite" class="w-8 h-8 shrink-0 flex items-center justify-center bg-[#1D152C] border-2 border-[#E5A952] rounded-sm">
+            <!-- Pixel SVG Sprite -->
+          </div>
+          <span id="qmodal-badge" class="font-pixel text-[9px] sm:text-[10px] text-amberGold tracking-wider leading-relaxed">
+            BLOCK HIT!
+          </span>
+        </div>
+        <span id="qmodal-step" class="font-pixel text-[8px] sm:text-[9px] text-cream/80 bg-[#2D1E42] px-2 py-1 border border-[#4A3B63] shrink-0">
+          1/3
+        </span>
+      </div>
+
+      <!-- 8-Bit Question Prompt -->
+      <h2 id="qmodal-question" class="font-pixel text-[12px] sm:text-[13px] leading-[1.7] text-cream mb-4">
+        <!-- Populated dynamically -->
+      </h2>
+
+      <!-- Retro RPG Choice Menu -->
+      <div id="qmodal-options" class="space-y-2.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Retro Footer Hint -->
+      <div class="mt-4 pt-2.5 border-t border-[#4A3B63]/60 flex items-center justify-between text-[9px] font-pixel text-muted/80">
+        <span>TAP TO SELECT</span>
+        <span class="hidden sm:inline">KEYS [1-4]</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PEEK ALL 7 SPOTS MODAL ==================== -->
+  <div
+    id="spots-modal"
+    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="w-full max-w-[500px] max-h-[85vh] bg-charcoal border border-cream/15 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-enter">
+      <div class="flex items-center justify-between px-6 py-5 border-b border-cream/10 bg-espresso/60">
+        <div>
+          <span class="text-[10px] font-semibold tracking-[0.16em] uppercase text-amberGold block mb-0.5">
+            The Shortlist
+          </span>
+          <h3 id="modal-title" class="font-serif text-xl font-semibold text-cream">
+            All 7 Bengaluru Spots
+          </h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeSpotsModal()"
+          aria-label="Close modal"
+          class="w-9 h-9 rounded-full bg-cream/10 hover:bg-cream/20 text-cream flex items-center justify-center transition-colors cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="modal-spots-list" class="p-5 overflow-y-auto space-y-3">
+        <!-- All 7 standalone venue cards rendered here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3"
+  >
+    <div class="bg-cream text-espresso px-5 py-3 rounded-full shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap">
+      <span class="text-wine">✓</span>
+      <span id="toast-message">Copied! Paste it in WhatsApp to Addhyan.</span>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION & MARIO GAME LOGIC ==================== -->
+  <script>
+    // ------------------------------------------------------------------
+    // 1. VENUE DATA (Standalone, decoupled from personas)
+    // ------------------------------------------------------------------
+    const VENUES = {
+      wip: {
+        id: 'wip',
+        name: 'WIP (Wine In Progress)',
+        area: 'Shanti Nagar',
+        desc: 'Cutesy dive bar complete with board games, toasties, and small plates by Naru. Works equally well dressed up or in pajamas.',
+        recommends: 'Chicken Karaage / Ham & Cheese Sandwich',
+      },
+      muro: {
+        id: 'muro',
+        name: 'Muro',
+        area: 'Museum Road',
+        desc: 'Moody, high-ceilinged dining room serving Thai and Cantonese small plates alongside sharp craft cocktails. Elevated without feeling stiff.',
+        recommends: null,
+      },
+      mayuri: {
+        id: 'mayuri',
+        name: 'Mayuri Andhra Restaurant',
+        area: 'JP Nagar',
+        desc: 'Full-blown motu-max naati-style run—biryani and Andhra meals washed down with buttermilk (or a beer).',
+        recommends: 'Biryani & Sholay Kebabs',
+      },
+      pecos: {
+        id: 'pecos',
+        name: 'Pecos',
+        area: 'Rest House Road',
+        desc: 'Chill vibe, nonstop rock and roll, cold draught beer, and great food.',
+        recommends: 'Dosa & Chicken Curry, plus the Prawn Ghee Roast',
+      },
+      uru: {
+        id: 'uru',
+        name: 'URU Brewpark',
+        area: 'JP Nagar',
+        desc: 'Solid spot to soak in Bangalore weather with craft beers on tap and an easygoing menu.',
+        recommends: 'Crispy Bhindi',
+      },
+      pizza23: {
+        id: 'pizza23',
+        name: '23rd Street Pizza',
+        area: 'Ashok Nagar',
+        desc: 'Retro diner-style joint for 14-inch New York-style pizzas, garlic knots, and mozzarella sticks.',
+        recommends: 'The Goodfellas Pizza & the Softee',
+      },
+      culture: {
+        id: 'culture',
+        name: 'aPaulogy Gallery / Indian Music Experience',
+        area: 'Richards Town / JP Nagar',
+        desc: 'Paul Fernandes’ whimsical old-Bangalore illustrations or India\'s first interactive music museum—followed by figuring out lunch on the fly (weekend reschedule).',
+        recommends: null,
+      },
+    };
+
+    // ------------------------------------------------------------------
+    // 2. PERSONA DEFINITIONS
+    // ------------------------------------------------------------------
+    const PERSONAS = {
+      dateNight: {
+        title: 'Date Night',
+        subtitle: 'Intimate, effortless, and built for lingering past 10 PM—zero stiff energy, great pours.',
+      },
+      antiDate: {
+        title: 'The Anti-Date Date',
+        subtitle: 'Zero dress code, zero pretension, maximum comfort, and unapologetic eating.',
+      },
+      breezy: {
+        title: 'Keep It Breezy',
+        subtitle: 'Easygoing, a bit of everything, and zero overthinking on a Friday night.',
+      },
+      plotTwist: {
+        title: 'The Plot Twist',
+        subtitle: 'Hard pass on Friday 7 PM traffic—weekend afternoon culture run officially unlocked.',
+      },
+    };
+
+    // ------------------------------------------------------------------
+    // 3. QUIZ QUESTIONS & WEIGHTED SCORING MAP
+    // ------------------------------------------------------------------
+    const QUESTIONS = [
+      {
+        id: 'q1',
+        badge: '❓ BLOCK HIT!',
+        question: 'Does Arisha eat?',
+        options: [
+          {
+            letter: 'A',
+            title: 'Girl Dinner Enthusiast',
+            sub: 'Small bite, shared app and ice cream for main course',
+            scores: { muro: 2, uru: 2, pecos: 1, wip: 2 },
+          },
+          {
+            letter: 'B',
+            title: 'Full-on professional motu-maxer',
+            sub: 'No such thing as "just a salad", here for serious carbs and zero regrets',
+            scores: { mayuri: 3, pizza23: 3, wip: 2 },
+          },
+          {
+            letter: 'C',
+            title: 'I\'m not hungry, I\'ll just have a bite of yours',
+            sub: '(and then eats 60% of it)',
+            scores: { wip: 3, pizza23: 2, muro: 1 },
+          },
+          {
+            letter: 'D',
+            title: 'Bitch are you calling me fat?',
+            sub: 'Valid question. Proceeding with extreme caution.',
+            scores: { wip: 3, muro: 2, pizza23: 1 },
+          },
+        ],
+      },
+      {
+        id: 'q2',
+        badge: '🍄 POWER UP!',
+        question: 'Can Arisha survive Silk Board at 7:00 PM on a Friday?',
+        options: [
+          {
+            letter: 'A',
+            title: 'No. Keep me South',
+            sub: 'If I see a red tail-light on ORR, I\'m going home',
+            scores: { mayuri: 4, uru: 3, wip: 1 },
+          },
+          {
+            letter: 'B',
+            title: 'I\'ll brave the flyover for 25 mins',
+            sub: 'You\'re cute, but not 45-minutes-on-ORR cute',
+            scores: { wip: 4, pizza23: 2, uru: 2 },
+          },
+          {
+            letter: 'C',
+            title: 'Silk Board builds character',
+            sub: 'Put on a playlist and let\'s go into town',
+            scores: { muro: 3, wip: 3, pecos: 2, pizza23: 2 },
+          },
+          {
+            letter: 'D',
+            title: 'Hard pass on Friday traffic',
+            sub: 'Let\'s reschedule for a breezy weekend afternoon',
+            scores: { culture: 6 },
+          },
+        ],
+      },
+      {
+        id: 'q3',
+        badge: '🐢 TURTLE STOMPED!',
+        question: 'Arisha\'s Friday Night Vibe Check: Dress up or dress down?',
+        options: [
+          {
+            letter: 'A',
+            title: 'Girl Dinner Enthusiast',
+            sub: 'Small bite, shared app and ice cream for main course',
+            scores: { muro: 2, uru: 2, pecos: 1, wip: 2 },
+          },
+          {
+            letter: 'B',
+            title: 'Full-on professional motu-maxer',
+            sub: 'No such thing as "just a salad", here for serious carbs and zero regrets',
+            scores: { mayuri: 3, pizza23: 3, wip: 2 },
+          },
+          {
+            letter: 'C',
+            title: 'I\'m not hungry, I\'ll just have a bite of yours',
+            sub: '(and then eats 60% of it)',
+            scores: { wip: 3, pizza23: 2, muro: 1 },
+          },
+          {
+            letter: 'D',
+            title: 'Bitch are you calling me fat?',
+            sub: 'Valid question. Proceeding with extreme caution.',
+            scores: { wip: 3, muro: 2, pizza23: 1 },
+          },
+        ],
+      },
+      {
+        id: 'q2',
+        badge: '🍄 POWER UP!',
+        question: 'Can she survive Silk Board at 7:00 PM on a Friday?',
+        options: [
+          {
+            letter: 'A',
+            title: 'No. Keep me South',
+            sub: 'If I see a red tail-light on ORR, I\'m going home',
+            scores: { mayuri: 4, uru: 3, wip: 1 },
+          },
+          {
+            letter: 'B',
+            title: 'I\'ll brave the flyover for 25 mins',
+            sub: 'You\'re cute, but not 45-minutes-on-ORR cute',
+            scores: { wip: 4, pizza23: 2, uru: 2 },
+          },
+          {
+            letter: 'C',
+            title: 'Silk Board builds character',
+            sub: 'Put on a playlist and let\'s go into town',
+            scores: { muro: 3, wip: 3, pecos: 2, pizza23: 2 },
+          },
+          {
+            letter: 'D',
+            title: 'Hard pass on Friday traffic',
+            sub: 'Let\'s reschedule for a breezy weekend afternoon',
+            scores: { culture: 6 },
+          },
+        ],
+      },
+      {
+        id: 'q3',
+        badge: '🐢 TURTLE STOMPED!',
+        question: 'Friday Night Vibe Check: Dress up or dress down?',
+        options: [
+          {
+            letter: 'A',
+            title: 'Full-blown fit check',
+            sub: 'I want an excuse to dress up a little',
+            scores: { wip: 4, muro: 3 },
+          },
+          {
+            letter: 'B',
+            title: 'Pajama party / zero effort',
+            sub: 'Let\'s eat like frat boys',
+            scores: { mayuri: 4, wip: 3, pecos: 2 },
+          },
+          {
+            letter: 'C',
+            title: 'Smart-casual middle ground',
+            sub: 'A bit of everything, zero pressure',
+            scores: { uru: 3, pizza23: 3, wip: 3, muro: 2 },
+          },
+          {
+            letter: 'D',
+            title: 'Retro rock, draught beer, and zero pretentiousness',
+            sub: 'Good music, comfy hoodie, no drama',
+            scores: { pecos: 4, wip: 2 },
+          },
+        ],
+      },
+    ];
+
+    // ------------------------------------------------------------------
+    // 4. RETRO 8-BIT SOUND SYNTHESIZER (Web Audio API, no external files)
+    // ------------------------------------------------------------------
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, duration, type = 'square', startTimeOffset = 0, volume = 0.08) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + startTimeOffset);
+        gain.gain.setValueAtTime(volume, ctx.currentTime + startTimeOffset);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startTimeOffset + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + startTimeOffset);
+        osc.stop(ctx.currentTime + startTimeOffset + duration);
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    function sfxJump() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(220, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.07, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    function sfxCoin() {
+      playTone(987.77, 0.08, 'square', 0, 0.08);
+      playTone(1318.51, 0.22, 'square', 0.08, 0.08);
+    }
+
+    function sfxPowerUp() {
+      const notes = [330, 392, 494, 587, 659, 784];
+      notes.forEach((n, i) => playTone(n, 0.07, 'square', i * 0.055, 0.07));
+    }
+
+    function sfxStomp() {
+      playTone(320, 0.06, 'sawtooth', 0, 0.08);
+      playTone(180, 0.12, 'square', 0.05, 0.08);
+    }
+
+    function sfxSelect() {
+      playTone(659.25, 0.06, 'square', 0, 0.07);
+      playTone(880, 0.1, 'square', 0.05, 0.07);
+    }
+
+    function sfxFlagClear() {
+      const melody = [
+        [523.25, 0.09, 0.0],
+        [659.25, 0.09, 0.1],
+        [783.99, 0.09, 0.2],
+        [1046.5, 0.18, 0.3],
+        [783.99, 0.1, 0.5],
+        [1046.5, 0.35, 0.62],
+      ];
+      melody.forEach(([f, d, t]) => playTone(f, d, 'square', t, 0.08));
+    }
+
+    // Upbeat 8-bit chiptune background music loop (lead square + bouncy triangle bass)
+    let bgmInterval = null;
+    let bgmStep = 0;
+
+    const BGM_MELODY = [
+      659.25, 659.25, 0, 659.25, 0, 523.25, 659.25, 0,
+      783.99, 0, 0, 0, 392.00, 0, 0, 0,
+      523.25, 0, 0, 392.00, 0, 0, 329.63, 0,
+      0, 440.00, 0, 493.88, 0, 466.16, 440.00, 0,
+      392.00, 659.25, 783.99, 880.00, 0, 698.46, 783.99, 0,
+      659.25, 0, 523.25, 587.33, 493.88, 0, 0, 0,
+    ];
+
+    const BGM_BASS = [
+      130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+      196.00, 0, 146.83, 0, 196.00, 0, 146.83, 0,
+      130.81, 0, 164.81, 0, 196.00, 0, 130.81, 0,
+      174.61, 0, 130.81, 0, 174.61, 0, 196.00, 0,
+      130.81, 0, 196.00, 0, 174.61, 0, 130.81, 0,
+      196.00, 0, 146.83, 0, 196.00, 0, 130.81, 0,
+    ];
+
+    function startBGM() {
+      if (!soundEnabled || bgmInterval) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      bgmInterval = setInterval(() => {
+        if (!soundEnabled || !gameState.active || gameState.flag.reached) {
+          stopBGM();
+          return;
+        }
+        const idx = bgmStep % BGM_MELODY.length;
+        const leadNote = BGM_MELODY[idx];
+        const bassNote = BGM_BASS[idx];
+        // Soften slightly while she's reading a question dialog
+        const volScale = gameState.paused ? 0.45 : 1;
+
+        if (leadNote > 0) {
+          playTone(leadNote, 0.13, 'square', 0, 0.028 * volScale);
+        }
+        if (bassNote > 0) {
+          playTone(bassNote, 0.14, 'triangle', 0, 0.045 * volScale);
+        }
+        bgmStep += 1;
+      }, 155);
+    }
+
+    function stopBGM() {
+      if (bgmInterval) {
+        clearInterval(bgmInterval);
+        bgmInterval = null;
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // 5. APP STATE
+    // ------------------------------------------------------------------
+    let selectedAnswers = [null, null, null];
+    let currentResults = null;
+    let lockedVenueId = null;
+
+    // ------------------------------------------------------------------
+    // 6. DJANKY MARIO GAME ENGINE
+    // ------------------------------------------------------------------
+    const WORLD_WIDTH = 1520;
+    const LOGICAL_W = 480;
+    const LOGICAL_H = 300;
+    const GROUND_Y = 248;
+    const GRAVITY = 0.58;
+
+    const inputState = {
+      left: false,
+      right: false,
+      jumpPressed: false,
+    };
+
+    const gameState = {
+      active: false,
+      paused: false,
+      activeQuestionIdx: null,
+      score: 0,
+      stageCleared: false,
+      clearTimer: 0,
+      cameraX: 0,
+      tick: 0,
+      hintFlash: '',
+      hintTimer: 0,
+      particles: [],
+      floatingTexts: [],
+      mario: {
+        x: 48,
+        y: GROUND_Y - 34,
+        w: 24,
+        h: 34,
+        vx: 0,
+        vy: 0,
+        facing: 1,
+        onGround: true,
+        isBig: false,
+        walkFrame: 0,
+      },
+      // Stage 1: ? Block
+      block: {
+        x: 310,
+        y: GROUND_Y - 92,
+        w: 32,
+        h: 32,
+        hit: false,
+        bumpOffset: 0,
+      },
+      // Stage 2: Mushroom
+      mushroom: {
+        x: 680,
+        y: GROUND_Y - 26,
+        w: 26,
+        h: 26,
+        collected: false,
+        bobPhase: 0,
+      },
+      // Stage 3: Turtle (Koopa)
+      turtle: {
+        x: 1030,
+        minX: 980,
+        maxX: 1100,
+        y: GROUND_Y - 28,
+        w: 30,
+        h: 28,
+        vx: -1.15,
+        stomped: false,
+      },
+      // Goal: Flagpole
+      flag: {
+        x: 1360,
+        topY: 72,
+        poleH: GROUND_Y - 72,
+        flagY: 82,
+        reached: false,
+      },
+    };
+
+    function resetGame() {
+      selectedAnswers = [null, null, null];
+      gameState.active = true;
+      gameState.paused = false;
+      gameState.activeQuestionIdx = null;
+      gameState.score = 0;
+      gameState.stageCleared = false;
+      gameState.clearTimer = 0;
+      gameState.cameraX = 0;
+      gameState.tick = 0;
+      gameState.hintFlash = '';
+      gameState.hintTimer = 0;
+      gameState.particles = [];
+      gameState.floatingTexts = [];
+
+      gameState.mario = {
+        x: 48,
+        y: GROUND_Y - 34,
+        w: 24,
+        h: 34,
+        vx: 0,
+        vy: 0,
+        facing: 1,
+        onGround: true,
+        isBig: false,
+        walkFrame: 0,
+      };
+
+      gameState.block.hit = false;
+      gameState.block.bumpOffset = 0;
+
+      gameState.mushroom.collected = false;
+      gameState.mushroom.bobPhase = 0;
+
+      gameState.turtle.x = 1030;
+      gameState.turtle.vx = -1.15;
+      gameState.turtle.stomped = false;
+
+      gameState.flag.reached = false;
+      gameState.flag.flagY = 82;
+
+      inputState.left = false;
+      inputState.right = false;
+      inputState.jumpPressed = false;
+
+      updateGameHUD();
+    }
+
+    function updateGameHUD() {
+      const scoreEl = document.getElementById('hud-score');
+      if (scoreEl) {
+        scoreEl.textContent = `SCORE ${String(gameState.score).padStart(4, '0')}`;
+      }
+
+      const dots = [
+        document.getElementById('hud-dot-0'),
+        document.getElementById('hud-dot-1'),
+        document.getElementById('hud-dot-2'),
+      ];
+      dots.forEach((dot, idx) => {
+        if (!dot) return;
+        if (selectedAnswers[idx] !== null) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-amberGold shadow-sm shadow-amberGold/60 transition-colors';
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-cream/20 transition-colors';
+        }
+      });
+
+      const flagDot = document.getElementById('hud-dot-3');
+      if (flagDot) {
+        flagDot.className = gameState.flag.reached
+          ? 'text-[10px] leading-none opacity-100 scale-110 transition-all'
+          : 'text-[10px] leading-none opacity-35 transition-opacity';
+      }
+
+      const objText = document.getElementById('game-objective-text');
+      if (!objText) return;
+      if (!gameState.block.hit) {
+        objText.innerHTML = 'Stage 1: Jump &amp; headbutt the <span class="text-amberGold font-semibold">? Block</span>!';
+      } else if (!gameState.mushroom.collected) {
+        objText.innerHTML = 'Stage 2: Run right &amp; grab the <span class="text-terracotta font-semibold">Mushroom</span>!';
+      } else if (!gameState.turtle.stomped) {
+        objText.innerHTML = 'Stage 3: Jump &amp; stomp the <span class="text-emerald-400 font-semibold">Turtle</span>!';
+      } else if (!gameState.flag.reached) {
+        objText.innerHTML = 'Final: Jump onto the <span class="text-amberGold font-semibold">Flagpole</span>!';
+      } else {
+        objText.innerHTML = '<span class="text-amberGold font-semibold">STAGE CLEAR!</span> Loading your Friday night...';
+      }
+    }
+
+    function spawnParticles(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        gameState.particles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 5,
+          vy: -Math.random() * 4.5 - 1,
+          size: Math.random() * 4 + 3,
+          color,
+          life: 28 + Math.random() * 14,
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color = '#E5A952') {
+      gameState.floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        life: 52,
+      });
+    }
+
+    // Crisp inline pixel-art SVGs for the 8-bit question dialog header
+    const STAGE_SPRITES = [
+      // Stage 1: ? Block
+      `<svg viewBox="0 0 16 16" class="w-6 h-6" shape-rendering="crispEdges">
+        <rect x="1" y="1" width="14" height="14" fill="#E5A952"/>
+        <rect x="0" y="1" width="1" height="14" fill="#120D1D"/>
+        <rect x="15" y="1" width="1" height="14" fill="#120D1D"/>
+        <rect x="1" y="0" width="14" height="1" fill="#120D1D"/>
+        <rect x="1" y="15" width="14" height="1" fill="#120D1D"/>
+        <rect x="2" y="2" width="1" height="1" fill="#120D1D"/>
+        <rect x="13" y="2" width="1" height="1" fill="#120D1D"/>
+        <rect x="2" y="13" width="1" height="1" fill="#120D1D"/>
+        <rect x="13" y="13" width="1" height="1" fill="#120D1D"/>
+        <rect x="5" y="3" width="6" height="2" fill="#120D1D"/>
+        <rect x="9" y="5" width="2" height="3" fill="#120D1D"/>
+        <rect x="7" y="7" width="3" height="2" fill="#120D1D"/>
+        <rect x="7" y="9" width="2" height="1" fill="#120D1D"/>
+        <rect x="7" y="11" width="2" height="2" fill="#120D1D"/>
+      </svg>`,
+      // Stage 2: Red Mushroom
+      `<svg viewBox="0 0 16 16" class="w-6 h-6" shape-rendering="crispEdges">
+        <rect x="4" y="2" width="8" height="2" fill="#D93838"/>
+        <rect x="2" y="4" width="12" height="5" fill="#D93838"/>
+        <rect x="4" y="4" width="2" height="2" fill="#F6EFE6"/>
+        <rect x="10" y="5" width="2" height="2" fill="#F6EFE6"/>
+        <rect x="4" y="9" width="8" height="5" fill="#F6EFE6"/>
+        <rect x="6" y="10" width="1" height="2" fill="#120D1D"/>
+        <rect x="9" y="10" width="1" height="2" fill="#120D1D"/>
+      </svg>`,
+      // Stage 3: Green Koopa Shell
+      `<svg viewBox="0 0 16 16" class="w-6 h-6" shape-rendering="crispEdges">
+        <rect x="4" y="4" width="8" height="2" fill="#22C55E"/>
+        <rect x="2" y="6" width="12" height="5" fill="#22C55E"/>
+        <rect x="5" y="6" width="6" height="4" fill="#15803D"/>
+        <rect x="2" y="11" width="12" height="2" fill="#F6EFE6"/>
+        <rect x="4" y="13" width="3" height="2" fill="#FACC15"/>
+        <rect x="9" y="13" width="3" height="2" fill="#FACC15"/>
+      </svg>`,
+    ];
+
+    const STAGE_POPUP_LABELS = ['+1000 FOOD!', '+1000 ORR!', '+1000 VIBE!'];
+
+    function rectsOverlap(a, b) {
+      return (
+        a.x < b.x + b.w &&
+        a.x + a.w > b.x &&
+        a.y < b.y + b.h &&
+        a.y + a.h > b.y
+      );
+    }
+
+    function triggerQuestionModal(qIndex) {
+      gameState.paused = true;
+      gameState.activeQuestionIdx = qIndex;
+      inputState.left = false;
+      inputState.right = false;
+      inputState.jumpPressed = false;
+
+      const q = QUESTIONS[qIndex];
+      document.getElementById('qmodal-sprite').innerHTML = STAGE_SPRITES[qIndex] || '';
+      document.getElementById('qmodal-badge').textContent = q.badge.replace(/^[^\w]+/, '');
+      document.getElementById('qmodal-step').textContent = `STAGE ${qIndex + 1}/3`;
+      document.getElementById('qmodal-question').textContent = q.question;
+
+      const optionsEl = document.getElementById('qmodal-options');
+      optionsEl.innerHTML = '';
+
+      q.options.forEach((opt, optIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pixel-opt w-full text-left p-3 sm:p-3.5 cursor-pointer flex items-start gap-2.5 group';
+        btn.innerHTML = `
+          <span class="pixel-cursor font-pixel text-[10px] text-amberGold mt-1 shrink-0" aria-hidden="true">▶</span>
+          <span class="font-pixel text-[9px] w-6 h-6 flex items-center justify-center shrink-0 mt-0.5 bg-[#120D1D] text-amberGold border border-[#E5A952]/70 group-hover:bg-amberGold group-hover:text-espresso transition-colors">
+            ${opt.letter}
+          </span>
+          <span class="flex-1 min-w-0">
+            <span class="block text-sm font-semibold text-cream leading-snug">
+              ${opt.title}
+            </span>
+            <span class="block text-xs text-muted mt-0.5 leading-relaxed">
+              ${opt.sub}
+            </span>
+          </span>
+        `;
+
+        btn.addEventListener('click', () => {
+          selectQuestionOption(qIndex, optIdx);
+        });
+
+        optionsEl.appendChild(btn);
+      });
+
+      const modal = document.getElementById('question-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function selectQuestionOption(qIndex, optIdx) {
+      selectedAnswers[qIndex] = optIdx;
+      sfxSelect();
+      gameState.score += 1000;
+      spawnFloatingText(
+        gameState.mario.x + gameState.mario.w / 2,
+        gameState.mario.y - 12,
+        STAGE_POPUP_LABELS[qIndex] || '+1000',
+        '#E5A952'
+      );
+      closeQuestionModal();
+      updateGameHUD();
+    }
+
+    function closeQuestionModal() {
+      const modal = document.getElementById('question-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      gameState.activeQuestionIdx = null;
+      gameState.paused = false;
+    }
+
+    function updateGamePhysics() {
+      if (!gameState.active || gameState.paused) return;
+
+      gameState.tick += 1;
+      const m = gameState.mario;
+
+      // Update particles
+      gameState.particles = gameState.particles.filter((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22;
+        p.life -= 1;
+        return p.life > 0;
+      });
+
+      // Update floating 8-bit score texts
+      gameState.floatingTexts = gameState.floatingTexts.filter((ft) => {
+        ft.y -= 0.7;
+        ft.life -= 1;
+        return ft.life > 0;
+      });
+
+      if (gameState.hintTimer > 0) gameState.hintTimer -= 1;
+
+      // Flagpole slide & stage clear sequence
+      if (gameState.flag.reached) {
+        if (m.y + m.h < GROUND_Y) {
+          m.y += 3.2;
+        } else {
+          m.y = GROUND_Y - m.h;
+        }
+        if (gameState.flag.flagY < GROUND_Y - 34) {
+          gameState.flag.flagY += 3.2;
+        }
+        gameState.clearTimer += 1;
+        if (gameState.clearTimer === 68) {
+          gameState.active = false;
+          runCalculatingSequence();
+        }
+        return;
+      }
+
+      // Horizontal movement
+      const speed = 3.55;
+      if (inputState.left) {
+        m.vx = -speed;
+        m.facing = -1;
+        m.walkFrame += 0.22;
+      } else if (inputState.right) {
+        m.vx = speed;
+        m.facing = 1;
+        m.walkFrame += 0.22;
+      } else {
+        m.vx *= 0.72;
+        if (Math.abs(m.vx) < 0.1) m.vx = 0;
+      }
+
+      // Jump
+      if (inputState.jumpPressed && m.onGround) {
+        m.vy = -11.4;
+        m.onGround = false;
+        inputState.jumpPressed = false;
+        sfxJump();
+      }
+
+      // Apply gravity
+      m.vy += GRAVITY;
+      if (m.vy > 12) m.vy = 12;
+
+      m.x += m.vx;
+      m.y += m.vy;
+
+      // Left world boundary
+      if (m.x < 14) m.x = 14;
+
+      // Gentle progression gates so she can't accidentally skip an obstacle
+      if (!gameState.block.hit && m.x > gameState.block.x + 54) {
+        m.x = gameState.block.x + 54;
+        gameState.hintFlash = 'JUMP & HIT THE ? BLOCK FIRST!';
+        gameState.hintTimer = 45;
+      } else if (gameState.block.hit && !gameState.mushroom.collected && m.x > gameState.mushroom.x + 54) {
+        m.x = gameState.mushroom.x + 54;
+        gameState.hintFlash = 'GRAB THE MUSHROOM FIRST!';
+        gameState.hintTimer = 45;
+      } else if (gameState.mushroom.collected && !gameState.turtle.stomped && m.x > gameState.turtle.maxX + 46) {
+        m.x = gameState.turtle.maxX + 46;
+        gameState.hintFlash = 'STOMP THE TURTLE FIRST!';
+        gameState.hintTimer = 45;
+      }
+
+      // Ground collision
+      if (m.y + m.h >= GROUND_Y) {
+        m.y = GROUND_Y - m.h;
+        m.vy = 0;
+        m.onGround = true;
+      }
+
+      // Block bounce decay
+      if (gameState.block.bumpOffset < 0) {
+        gameState.block.bumpOffset += 1.5;
+        if (gameState.block.bumpOffset > 0) gameState.block.bumpOffset = 0;
+      }
+
+      // ---- STAGE 1: ? BLOCK COLLISION ----
+      const blk = gameState.block;
+      if (rectsOverlap(m, blk)) {
+        // Headbutt from underneath or bumping while airborne
+        if (m.vy < 0 && m.y > blk.y + 8) {
+          m.y = blk.y + blk.h;
+          m.vy = 1.5;
+          if (!blk.hit) {
+            blk.hit = true;
+            blk.bumpOffset = -10;
+            sfxCoin();
+            spawnParticles(blk.x + blk.w / 2, blk.y, '#E5A952', 14);
+            triggerQuestionModal(0);
+          }
+        } else if (m.vy >= 0 && m.y + m.h - m.vy <= blk.y + 8) {
+          // Landing on top of block
+          m.y = blk.y - m.h;
+          m.vy = 0;
+          m.onGround = true;
+        }
+      }
+
+      // ---- STAGE 2: MUSHROOM COLLISION ----
+      const mush = gameState.mushroom;
+      mush.bobPhase += 0.08;
+      if (!mush.collected && rectsOverlap(m, mush)) {
+        mush.collected = true;
+        m.isBig = true;
+        m.h = 40;
+        m.y = Math.min(m.y, GROUND_Y - m.h);
+        sfxPowerUp();
+        spawnParticles(mush.x + mush.w / 2, mush.y + mush.h / 2, '#D1603D', 14);
+        triggerQuestionModal(1);
+      }
+
+      // ---- STAGE 3: TURTLE PATROL & STOMP ----
+      const turt = gameState.turtle;
+      if (!turt.stomped) {
+        turt.x += turt.vx;
+        if (turt.x <= turt.minX) {
+          turt.x = turt.minX;
+          turt.vx = Math.abs(turt.vx);
+        } else if (turt.x >= turt.maxX) {
+          turt.x = turt.maxX;
+          turt.vx = -Math.abs(turt.vx);
+        }
+
+        // Forgiving stomp: touching the turtle from above OR bumping into it stomps it (no player death!)
+        if (rectsOverlap(m, turt)) {
+          turt.stomped = true;
+          m.vy = -7.2;
+          m.onGround = false;
+          sfxStomp();
+          spawnParticles(turt.x + turt.w / 2, turt.y + turt.h / 2, '#4ADE80', 14);
+          triggerQuestionModal(2);
+        }
+      }
+
+      // ---- FINAL: FLAGPOLE COLLISION ----
+      const flg = gameState.flag;
+      const flagHitbox = { x: flg.x - 10, y: flg.topY, w: 26, h: flg.poleH };
+      if (!flg.reached && gameState.turtle.stomped && rectsOverlap(m, flagHitbox)) {
+        flg.reached = true;
+        gameState.score += 5000;
+        m.x = flg.x - 16;
+        m.vx = 0;
+        m.vy = 0;
+        stopBGM();
+        sfxFlagClear();
+        spawnParticles(flg.x, flg.topY + 20, '#E5A952', 22);
+        spawnFloatingText(flg.x, flg.topY + 12, '+5000 CLEAR!', '#E5A952');
+        updateGameHUD();
+      }
+
+      // Smooth camera follow
+      const targetCam = Math.max(0, Math.min(WORLD_WIDTH - LOGICAL_W, m.x - LOGICAL_W * 0.36));
+      gameState.cameraX += (targetCam - gameState.cameraX) * 0.14;
+    }
+
+    // ------------------------------------------------------------------
+    // 7. RETRO PIXEL CANVAS RENDERER
+    // ------------------------------------------------------------------
+    const canvas = document.getElementById('mario-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    }
+
+    function drawPixelMario(c, m) {
+      const x = Math.round(m.x);
+      const y = Math.round(m.y);
+      const h = m.h;
+      const w = m.w;
+
+      c.save();
+      if (m.facing < 0) {
+        c.translate(x + w, y);
+        c.scale(-1, 1);
+      } else {
+        c.translate(x, y);
+      }
+
+      const legSwing = m.onGround ? Math.sin(m.walkFrame * 2) * 3 : 4;
+
+      // Red Cap
+      c.fillStyle = '#E03C31';
+      c.fillRect(3, 0, 18, 6);
+      c.fillRect(1, 5, 22, 3);
+
+      // Face (peach)
+      c.fillStyle = '#F7C99B';
+      c.fillRect(4, 8, 16, 10);
+
+      // Hair & Mustache (dark brown)
+      c.fillStyle = '#3B2014';
+      c.fillRect(3, 8, 4, 6);
+      c.fillRect(14, 14, 8, 3);
+      // Eye
+      c.fillStyle = '#130F0E';
+      c.fillRect(15, 10, 2, 3);
+
+      // Shirt (red) + Overalls (denim blue)
+      const torsoH = h - 22;
+      c.fillStyle = '#E03C31';
+      c.fillRect(2, 18, 20, Math.max(6, torsoH - 4));
+      c.fillStyle = '#2563EB';
+      c.fillRect(5, 18, 14, torsoH);
+      // Gold overall buttons
+      c.fillStyle = '#E5A952';
+      c.fillRect(7, 21, 2, 2);
+      c.fillRect(15, 21, 2, 2);
+
+      // Legs / Shoes
+      c.fillStyle = '#4B2817';
+      c.fillRect(4 - legSwing * 0.5, h - 6, 7, 6);
+      c.fillRect(13 + legSwing * 0.5, h - 6, 7, 6);
+
+      c.restore();
+    }
+
+    function drawGameFrame() {
+      if (!ctx) return;
+
+      const scaleX = canvas.width / LOGICAL_W;
+      const scaleY = canvas.height / LOGICAL_H;
+
+      ctx.save();
+      ctx.scale(scaleX, scaleY);
+
+      // 1. Bengaluru Night Sky Gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+      skyGrad.addColorStop(0, '#140E1F');
+      skyGrad.addColorStop(0.65, '#25172B');
+      skyGrad.addColorStop(1, '#3D222B');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      // 2. Twinkling Pixel Stars
+      ctx.fillStyle = '#F6EFE6';
+      for (let i = 0; i < 24; i++) {
+        const sx = ((i * 73 + 29) % LOGICAL_W);
+        const sy = ((i * 41 + 17) % 130);
+        const twinkle = (Math.sin(gameState.tick * 0.05 + i) + 1) * 0.5;
+        ctx.globalAlpha = 0.25 + twinkle * 0.6;
+        ctx.fillRect(sx, sy, 2, 2);
+      }
+      ctx.globalAlpha = 1;
+
+      // 3. Parallax Distant Hills & Silk Board Flyover Silhouette
+      const cam = gameState.cameraX;
+      ctx.fillStyle = '#1E1524';
+      for (let i = 0; i < 6; i++) {
+        const hx = i * 260 - (cam * 0.25) % 260;
+        ctx.beginPath();
+        ctx.arc(hx + 80, GROUND_Y, 90, Math.PI, 0);
+        ctx.fill();
+      }
+
+      // Stylized Flyover Pillars in background
+      ctx.fillStyle = '#2A1D2E';
+      for (let i = 0; i < 10; i++) {
+        const px = i * 190 - (cam * 0.45) % 190;
+        ctx.fillRect(px, GROUND_Y - 58, 12, 58);
+      }
+      ctx.fillRect(0, GROUND_Y - 64, LOGICAL_W, 8);
+
+      // 4. World-Space Elements
+      ctx.save();
+      ctx.translate(-Math.round(cam), 0);
+
+      // Retro Pixel Clouds
+      ctx.fillStyle = 'rgba(246, 239, 230, 0.14)';
+      [120, 440, 820, 1180].forEach((cx, i) => {
+        const cy = 48 + (i % 2) * 24;
+        ctx.fillRect(cx, cy, 48, 14);
+        ctx.fillRect(cx + 10, cy - 10, 28, 12);
+      });
+
+      // Brick Ground
+      ctx.fillStyle = '#6B3424';
+      ctx.fillRect(0, GROUND_Y, WORLD_WIDTH, LOGICAL_H - GROUND_Y);
+      // Top grass/moss trim
+      ctx.fillStyle = '#3A7D44';
+      ctx.fillRect(0, GROUND_Y, WORLD_WIDTH, 7);
+      // Brick lines
+      ctx.fillStyle = '#4B2218';
+      for (let bx = 0; bx < WORLD_WIDTH; bx += 24) {
+        ctx.fillRect(bx, GROUND_Y + 7, 2, LOGICAL_H - GROUND_Y);
+      }
+      ctx.fillRect(0, GROUND_Y + 26, WORLD_WIDTH, 2);
+
+      // ---- OBSTACLE 1: ? BLOCK ----
+      const blk = gameState.block;
+      const by = blk.y + blk.bumpOffset;
+      ctx.fillStyle = blk.hit ? '#6B5548' : '#E5A952';
+      ctx.fillRect(blk.x, by, blk.w, blk.h);
+      ctx.strokeStyle = '#1D1716';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(blk.x + 1, by + 1, blk.w - 2, blk.h - 2);
+      // Corner rivets
+      ctx.fillStyle = '#1D1716';
+      ctx.fillRect(blk.x + 4, by + 4, 2, 2);
+      ctx.fillRect(blk.x + blk.w - 6, by + 4, 2, 2);
+      ctx.fillRect(blk.x + 4, by + blk.h - 6, 2, 2);
+      ctx.fillRect(blk.x + blk.w - 6, by + blk.h - 6, 2, 2);
+
+      if (!blk.hit) {
+        ctx.fillStyle = '#1D1716';
+        ctx.font = 'bold 16px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('?', blk.x + blk.w / 2 + 1, by + 23);
+
+        // Floating bobbing label
+        const arrowBob = Math.sin(gameState.tick * 0.12) * 4;
+        ctx.fillStyle = '#E5A952';
+        ctx.font = '8px "Press Start 2P", monospace';
+        ctx.fillText('Q1', blk.x + blk.w / 2, by - 10 + arrowBob);
+      }
+
+      // ---- OBSTACLE 2: MUSHROOM ----
+      const mush = gameState.mushroom;
+      if (!mush.collected) {
+        const my = mush.y + Math.sin(mush.bobPhase) * 2.5;
+        // Stem
+        ctx.fillStyle = '#F6EFE6';
+        ctx.fillRect(mush.x + 6, my + 12, 14, 14);
+        // Eyes
+        ctx.fillStyle = '#130F0E';
+        ctx.fillRect(mush.x + 9, my + 15, 2, 4);
+        ctx.fillRect(mush.x + 15, my + 15, 2, 4);
+        // Red Cap
+        ctx.fillStyle = '#D93838';
+        ctx.fillRect(mush.x, my + 3, 26, 11);
+        ctx.fillRect(mush.x + 3, my, 20, 4);
+        // White Spots
+        ctx.fillStyle = '#F6EFE6';
+        ctx.fillRect(mush.x + 4, my + 4, 5, 5);
+        ctx.fillRect(mush.x + 16, my + 5, 5, 5);
+
+        // Floating label
+        const mBob = Math.sin(gameState.tick * 0.12 + 1) * 4;
+        ctx.fillStyle = '#D1603D';
+        ctx.font = '8px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Q2', mush.x + mush.w / 2, my - 10 + mBob);
+      }
+
+      // ---- OBSTACLE 3: TURTLE (KOOPA) ----
+      const turt = gameState.turtle;
+      if (!turt.stomped) {
+        const tx = Math.round(turt.x);
+        const ty = Math.round(turt.y);
+        // Green shell
+        ctx.fillStyle = '#22C55E';
+        ctx.fillRect(tx + 4, ty + 6, 20, 15);
+        ctx.fillStyle = '#15803D';
+        ctx.fillRect(tx + 8, ty + 8, 12, 11);
+        // Yellow belly & head
+        ctx.fillStyle = '#FACC15';
+        const headX = turt.vx < 0 ? tx - 2 : tx + 22;
+        ctx.fillRect(headX, ty + 2, 10, 11);
+        // Eye
+        ctx.fillStyle = '#130F0E';
+        ctx.fillRect(turt.vx < 0 ? headX + 2 : headX + 6, ty + 5, 2, 3);
+        // Feet
+        ctx.fillStyle = '#FACC15';
+        const step = Math.sin(gameState.tick * 0.25) * 2;
+        ctx.fillRect(tx + 6 + step, ty + 21, 6, 7);
+        ctx.fillRect(tx + 17 - step, ty + 21, 6, 7);
+
+        // Floating label
+        const tBob = Math.sin(gameState.tick * 0.12 + 2) * 4;
+        ctx.fillStyle = '#4ADE80';
+        ctx.font = '8px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Q3', tx + turt.w / 2, ty - 10 + tBob);
+      } else {
+        // Squished shell on the ground
+        ctx.fillStyle = '#22C55E';
+        ctx.fillRect(turt.x + 4, GROUND_Y - 12, 22, 12);
+        ctx.fillStyle = '#F6EFE6';
+        ctx.fillRect(turt.x + 4, GROUND_Y - 4, 22, 4);
+      }
+
+      // ---- GOAL: FLAGPOLE & MINI CASTLE ----
+      const flg = gameState.flag;
+      // Stone base
+      ctx.fillStyle = '#8C7A6B';
+      ctx.fillRect(flg.x - 10, GROUND_Y - 16, 20, 16);
+      // Pole
+      ctx.fillStyle = '#F6EFE6';
+      ctx.fillRect(flg.x - 2, flg.topY, 4, flg.poleH - 16);
+      // Gold finial ball
+      ctx.fillStyle = '#E5A952';
+      ctx.beginPath();
+      ctx.arc(flg.x, flg.topY, 6, 0, Math.PI * 2);
+      ctx.fill();
+      // Pennant flag
+      ctx.fillStyle = '#C84356';
+      ctx.beginPath();
+      ctx.moveTo(flg.x - 2, flg.flagY);
+      ctx.lineTo(flg.x - 36, flg.flagY + 12);
+      ctx.lineTo(flg.x - 2, flg.flagY + 24);
+      ctx.closePath();
+      ctx.fill();
+
+      // Mini brick castle behind flag
+      const cx = flg.x + 48;
+      ctx.fillStyle = '#5C3A31';
+      ctx.fillRect(cx, GROUND_Y - 64, 66, 64);
+      ctx.fillRect(cx + 12, GROUND_Y - 84, 42, 20);
+      // Battlements
+      ctx.fillStyle = '#7A4E43';
+      for (let i = 0; i < 4; i++) {
+        ctx.fillRect(cx + 12 + i * 11, GROUND_Y - 92, 7, 8);
+      }
+      // Castle arched door
+      ctx.fillStyle = '#130F0E';
+      ctx.fillRect(cx + 23, GROUND_Y - 30, 20, 30);
+
+      // ---- MARIO ----
+      drawPixelMario(ctx, gameState.mario);
+
+      // ---- PARTICLES ----
+      gameState.particles.forEach((p) => {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      });
+
+      // ---- FLOATING 8-BIT SCORE POPUPS ----
+      gameState.floatingTexts.forEach((ft) => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life / 16);
+        ctx.font = '8px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#120D1D';
+        ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+
+      ctx.restore(); // End world-space transform
+
+      // 5. Screen-Space Overlays (Hint Flash or STAGE CLEAR!)
+      if (gameState.hintTimer > 0 && gameState.hintFlash) {
+        ctx.fillStyle = 'rgba(19, 15, 14, 0.85)';
+        ctx.fillRect(LOGICAL_W / 2 - 155, 22, 310, 28);
+        ctx.strokeStyle = '#E5A952';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(LOGICAL_W / 2 - 155, 22, 310, 28);
+        ctx.fillStyle = '#E5A952';
+        ctx.font = '8px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(gameState.hintFlash, LOGICAL_W / 2, 40);
+      }
+
+      if (gameState.flag.reached) {
+        ctx.fillStyle = 'rgba(19, 15, 14, 0.72)';
+        ctx.fillRect(LOGICAL_W / 2 - 135, LOGICAL_H / 2 - 34, 270, 58);
+        ctx.strokeStyle = '#E5A952';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(LOGICAL_W / 2 - 135, LOGICAL_H / 2 - 34, 270, 58);
+        ctx.fillStyle = '#E5A952';
+        ctx.font = '13px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('STAGE CLEAR!', LOGICAL_W / 2, LOGICAL_H / 2 - 4);
+        ctx.fillStyle = '#F6EFE6';
+        ctx.font = '7.5px "Press Start 2P", monospace';
+        ctx.fillText('UNLOCKING ARISHA\'S FRIDAY...', LOGICAL_W / 2, LOGICAL_H / 2 + 14);
+      }
+
+      ctx.restore();
+    }
+
+    function gameLoop() {
+      updateGamePhysics();
+      if (gameState.active) {
+        drawGameFrame();
+      }
+      requestAnimationFrame(gameLoop);
+    }
+
+    // ------------------------------------------------------------------
+    // 8. SCREEN NAVIGATION & "READING THE ROOM..." LOADER
+    // ------------------------------------------------------------------
+    function showScreen(screenName) {
+      const screens = ['landing', 'game', 'calculating', 'results'];
+      screens.forEach((name) => {
+        const el = document.getElementById(`screen-${name}`);
+        if (!el) return;
+        if (name === screenName) {
+          el.classList.remove('hidden');
+          el.classList.remove('animate-enter');
+          void el.offsetWidth;
+          el.classList.add('animate-enter');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      if (screenName === 'game') {
+        setTimeout(() => {
+          resizeCanvas();
+          drawGameFrame();
+        }, 30);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function runCalculatingSequence() {
+      showScreen('calculating');
+      const statusEl = document.getElementById('calc-status-text');
+      const messages = [
+        'Checking Silk Board traffic...',
+        'Texting friends behind the bar...',
+        'Locking in Friday night vibes...',
+      ];
+
+      statusEl.textContent = messages[0];
+
+      setTimeout(() => {
+        statusEl.textContent = messages[1];
+      }, 600);
+
+      setTimeout(() => {
+        statusEl.textContent = messages[2];
+      }, 1200);
+
+      setTimeout(() => {
+        computeAndRenderResults();
+        showScreen('results');
+      }, 1800);
+    }
+
+    // ------------------------------------------------------------------
+    // 9. SCORING ENGINE (WIP-weighted, all 7 venues reachable)
+    // ------------------------------------------------------------------
+    function computeAndRenderResults() {
+      // Base scores: WIP gets a +2 head start
+      const scores = {
+        wip: 2,
+        muro: 0,
+        mayuri: 0,
+        pecos: 0,
+        uru: 0,
+        pizza23: 0,
+        culture: 0,
+      };
+
+      selectedAnswers.forEach((optIdx, qIdx) => {
+        if (optIdx === null) return;
+        const pointMap = QUESTIONS[qIdx].options[optIdx].scores;
+        Object.entries(pointMap).forEach(([venueId, pts]) => {
+          scores[venueId] = (scores[venueId] || 0) + pts;
+        });
+      });
+
+      const priorityOrder = ['wip', 'muro', 'mayuri', 'pecos', 'uru', 'pizza23', 'culture'];
+
+      const ranked = Object.keys(scores).sort((a, b) => {
+        if (scores[b] !== scores[a]) return scores[b] - scores[a];
+        return priorityOrder.indexOf(a) - priorityOrder.indexOf(b);
+      });
+
+      const topId = ranked[0];
+      const secondId = ranked[1];
+
+      const topRaw = scores[topId];
+      const secondRaw = scores[secondId];
+
+      const topPct = Math.min(98, Math.max(92, Math.round(92 + (topRaw / 13) * 6)));
+      const rawSecondPct = Math.min(90, Math.max(83, Math.round(83 + (secondRaw / 11) * 7)));
+      const secondPct = Math.min(rawSecondPct, topPct - 3);
+
+      let persona = PERSONAS.dateNight;
+      if (topId === 'culture') {
+        persona = PERSONAS.plotTwist;
+      } else if (topId === 'mayuri' || topId === 'pecos') {
+        persona = PERSONAS.antiDate;
+      } else if (topId === 'uru' || topId === 'pizza23') {
+        persona = PERSONAS.breezy;
+      }
+
+      currentResults = {
+        persona,
+        picks: [
+          { label: 'Top Pick', venue: VENUES[topId], matchPct: topPct },
+          { label: 'Solid Backup', venue: VENUES[secondId], matchPct: secondPct },
+        ],
+      };
+
+      lockedVenueId = topId;
+
+      document.getElementById('result-persona-title').textContent = persona.title;
+      document.getElementById('result-persona-subtitle').textContent = persona.subtitle;
+
+      renderResultCards();
+    }
+
+    function renderResultCards() {
+      if (!currentResults) return;
+      const container = document.getElementById('result-cards-container');
+      container.innerHTML = '';
+
+      currentResults.picks.forEach((pick, idx) => {
+        const isLocked = pick.venue.id === lockedVenueId;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = [
+          'w-full text-left rounded-3xl p-5 sm:p-6 border transition-all duration-200 cursor-pointer relative overflow-hidden active:scale-[0.99]',
+          isLocked
+            ? 'bg-card border-amberGold/70 shadow-xl shadow-wine/20 ring-1 ring-amberGold/30'
+            : 'bg-charcoal/85 border-cream/10 hover:border-cream/25 opacity-90 hover:opacity-100',
+        ].join(' ');
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase ${
+                idx === 0
+                  ? 'bg-wine/30 text-amberGold border border-amberGold/30'
+                  : 'bg-cream/10 text-cream/80 border border-cream/10'
+              }">
+                ${idx === 0 ? '★ ' : ''}${pick.label}
+              </span>
+              <span class="text-xs font-bold text-amberGold">
+                ${pick.matchPct}% Match
+              </span>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full transition-colors ${
+              isLocked
+                ? 'bg-amberGold text-espresso'
+                : 'bg-cream/5 text-muted border border-cream/10'
+            }">
+              ${isLocked ? '✓ Locked In' : 'Select'}
+            </span>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-2 mb-2">
+            <h3 class="font-serif text-2xl font-semibold text-cream leading-snug">
+              ${pick.venue.name}
+            </h3>
+            <span class="text-[11px] font-semibold text-terracotta uppercase tracking-wider shrink-0">
+              ${pick.venue.area}
+            </span>
+          </div>
+
+          <p class="text-sm text-cream/80 leading-relaxed">
+            ${pick.venue.desc}
+          </p>
+
+          ${
+            pick.venue.recommends
+              ? `
+                <div class="mt-4 pt-3.5 border-t border-cream/10 flex items-start gap-2 text-xs text-muted">
+                  <span class="text-amberGold mt-0.5">★</span>
+                  <span>
+                    <strong class="text-cream font-medium">Addhyan Recommends:</strong>
+                    ${pick.venue.recommends}
+                  </span>
+                </div>
+              `
+              : ''
+          }
+        `;
+
+        card.addEventListener('click', () => {
+          lockedVenueId = pick.venue.id;
+          renderResultCards();
+        });
+
+        container.appendChild(card);
+      });
+
+      updateWhatsAppLink();
+    }
+
+    // ------------------------------------------------------------------
+    // 10. WHATSAPP WA.ME PREFILLED LINK BUILDER
+    // ------------------------------------------------------------------
+    const ADDHYAN_WHATSAPP_NUMBER = '919632601656';
+
+    function buildShareText() {
+      if (!currentResults) return '';
+      const chosen = currentResults.picks.find((p) => p.venue.id === lockedVenueId) || currentResults.picks[0];
+
+      const q1Pick = selectedAnswers[0] !== null ? QUESTIONS[0].options[selectedAnswers[0]].title : '—';
+      const q2Pick = selectedAnswers[1] !== null ? QUESTIONS[1].options[selectedAnswers[1]].title : '—';
+      const q3Pick = selectedAnswers[2] !== null ? QUESTIONS[2].options[selectedAnswers[2]].title : '—';
+
+      return [
+        `✨ Arisha's Friday Night Vibe Check (Stage Clear!) ✨`,
+        `Persona: ${currentResults.persona.title}`,
+        `Locked-In Spot: ${chosen.venue.name} (${chosen.venue.area}) — ${chosen.matchPct}% Match`,
+        chosen.venue.recommends ? `Order queued up: ${chosen.venue.recommends}` : null,
+        ``,
+        `Vibe Summary:`,
+        `• Food: ${q1Pick}`,
+        `• Silk Board: ${q2Pick}`,
+        `• Dress Code: ${q3Pick}`,
+        ``,
+        `See you post-7 PM! 🍷`,
+      ]
+        .filter((line) => line !== null)
+        .join('\n');
+    }
+
+    function updateWhatsAppLink() {
+      const waBtn = document.getElementById('btn-whatsapp-result');
+      if (!waBtn || !currentResults) return;
+
+      const cleanNumber = ADDHYAN_WHATSAPP_NUMBER.replace(/\D/g, '');
+      const encodedText = encodeURIComponent(buildShareText());
+      waBtn.href = cleanNumber
+        ? `https://wa.me/${cleanNumber}?text=${encodedText}`
+        : `https://wa.me/?text=${encodedText}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    // ------------------------------------------------------------------
+    // 11. PEEK ALL 7 SPOTS MODAL
+    // ------------------------------------------------------------------
+    function renderAllSpotsModal() {
+      const list = document.getElementById('modal-spots-list');
+      list.innerHTML = '';
+
+      Object.values(VENUES).forEach((venue) => {
+        const el = document.createElement('div');
+        el.className = 'bg-card/90 border border-cream/10 rounded-2xl p-4';
+        el.innerHTML = `
+          <div class="flex items-baseline justify-between gap-2 mb-1">
+            <h4 class="font-serif text-lg font-semibold text-cream">${venue.name}</h4>
+            <span class="text-[11px] font-medium text-terracotta uppercase tracking-wider shrink-0">${venue.area}</span>
+          </div>
+          <p class="text-xs text-cream/80 leading-relaxed">${venue.desc}</p>
+          ${
+            venue.recommends
+              ? `
+                <div class="mt-2.5 pt-2.5 border-t border-cream/10 text-[11px] text-muted">
+                  <span class="text-amberGold">★</span> <span class="text-cream font-medium">Addhyan Recommends:</span> ${venue.recommends}
+                </div>
+              `
+              : ''
+          }
+        `;
+        list.appendChild(el);
+      });
+    }
+
+    function openSpotsModal() {
+      renderAllSpotsModal();
+      const modal = document.getElementById('spots-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeSpotsModal() {
+      const modal = document.getElementById('spots-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('spots-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'spots-modal') closeSpotsModal();
+    });
+
+    // ------------------------------------------------------------------
+    // 12. KEYBOARD & TOUCH ARCADE CONTROLS
+    // ------------------------------------------------------------------
+    window.addEventListener('keydown', (e) => {
+      // Allow quick keyboard selection [1-4] or [A-D] inside the 8-bit question dialog
+      if (gameState.paused && gameState.activeQuestionIdx !== null) {
+        const keyMap = {
+          Digit1: 0, KeyA: 0,
+          Digit2: 1, KeyB: 1,
+          Digit3: 2, KeyC: 2,
+          Digit4: 3, KeyD: 3,
+        };
+        if (keyMap[e.code] !== undefined) {
+          e.preventDefault();
+          selectQuestionOption(gameState.activeQuestionIdx, keyMap[e.code]);
+        }
+        return;
+      }
+
+      if (!gameState.active || gameState.paused) return;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+        inputState.left = true;
+      } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+        inputState.right = true;
+      } else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        inputState.jumpPressed = true;
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+        inputState.left = false;
+      } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+        inputState.right = false;
+      } else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        inputState.jumpPressed = false;
+      }
+    });
+
+    function bindHoldButton(elId, onDown, onUp) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+
+      const start = (e) => {
+        e.preventDefault();
+        el.classList.add('is-pressed');
+        onDown();
+      };
+      const end = (e) => {
+        e.preventDefault();
+        el.classList.remove('is-pressed');
+        onUp();
+      };
+
+      el.addEventListener('pointerdown', start);
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointerleave', end);
+      el.addEventListener('pointercancel', end);
+    }
+
+    bindHoldButton(
+      'ctrl-left',
+      () => { inputState.left = true; },
+      () => { inputState.left = false; }
+    );
+    bindHoldButton(
+      'ctrl-right',
+      () => { inputState.right = true; },
+      () => { inputState.right = false; }
+    );
+    bindHoldButton(
+      'ctrl-jump',
+      () => { inputState.jumpPressed = true; },
+      () => { inputState.jumpPressed = false; }
+    );
+
+    // ------------------------------------------------------------------
+    // 13. UI BUTTON LISTENERS & BOOTSTRAP
+    // ------------------------------------------------------------------
+    document.getElementById('btn-start').addEventListener('click', () => {
+      bgmStep = 0;
+      resetGame();
+      showScreen('game');
+      startBGM();
+    });
+
+    document.getElementById('btn-game-exit').addEventListener('click', () => {
+      gameState.active = false;
+      stopBGM();
+      showScreen('landing');
+    });
+
+    document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+      if (!soundEnabled) {
+        stopBGM();
+      } else if (gameState.active && !gameState.flag.reached) {
+        startBGM();
+      }
+    });
+
+    document.getElementById('btn-retake').addEventListener('click', () => {
+      bgmStep = 0;
+      resetGame();
+      showScreen('game');
+      startBGM();
+    });
+
+    document.getElementById('btn-game-exit').addEventListener('click', () => {
+      gameState.active = false;
+      showScreen('landing');
+    });
+
+    document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+    });
+
+    document.getElementById('btn-retake').addEventListener('click', () => {
+      resetGame();
+      showScreen('game');
+    });
+
+    window.addEventListener('resize', () => {
+      if (gameState.active) {
+        resizeCanvas();
+        drawGameFrame();
+      }
+    });
+
+    window.onload = function () {
+      resizeCanvas();
+      gameLoop();
+    };
+  </script>
+</body>
+</html>
