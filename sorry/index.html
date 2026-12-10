@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Patch v1.1 • For Arshia</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display, Inter, and Press Start 2P -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            pixel: ['"Press Start 2P"', 'monospace'],
+          },
+          colors: {
+            espresso: '#130F0E',
+            charcoal: '#1D1716',
+            card: '#241D1B',
+            cream: '#F6EFE6',
+            muted: '#B8ACA0',
+            wine: '#9E2A3B',
+            wineLight: '#C84356',
+            terracotta: '#D1603D',
+            amberGold: '#E5A952',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #130F0E;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(158, 42, 59, 0.24), transparent 45%),
+        radial-gradient(circle at 85% 88%, rgba(229, 169, 82, 0.13), transparent 45%);
+      color: #F6EFE6;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-enter {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Crisp pixelated canvas */
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      touch-action: manipulation;
+    }
+
+    /* Subtle CRT scanline overlay */
+    .crt-scanlines {
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.15) 3px,
+        rgba(0, 0, 0, 0.15) 4px
+      );
+      pointer-events: none;
+    }
+
+    /* Tactile retro arcade button */
+    .arcade-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+
+    .arcade-btn:active,
+    .arcade-btn.is-pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    /* 8-bit NES option cards */
+    .pixel-opt {
+      background-color: #1D152C;
+      border: 2px solid #4A3B63;
+      box-shadow: 0 3px 0 #0B0712;
+      border-radius: 8px;
+      transition: transform 0.08s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .pixel-opt:hover,
+    .pixel-opt:focus-visible {
+      background-color: #2D1E42;
+      border-color: #E5A952;
+      outline: none;
+    }
+
+    .pixel-opt:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0B0712;
+    }
+
+    .pixel-opt.is-selected {
+      background-color: #2D1E42;
+      border-color: #E5A952;
+      box-shadow: 0 0 0 1px rgba(229, 169, 82, 0.4), 0 3px 0 #0B0712;
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col items-center justify-center px-3.5 sm:px-4 py-5 sm:py-8 selection:bg-wine selection:text-cream">
+
+  <main class="w-full max-w-[520px] relative">
+    <!-- ==================== MAIN PATCH CARD ==================== -->
+    <section class="animate-enter bg-charcoal/95 backdrop-blur-md border border-cream/10 rounded-3xl p-4 sm:p-6 shadow-2xl relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-wine via-terracotta to-amberGold"></div>
+
+      <!-- Top Patch HUD -->
+      <div class="flex items-center justify-between gap-2 mb-3 pt-1">
+        <div class="flex flex-col">
+          <span class="font-pixel text-[9px] sm:text-[10px] text-amberGold tracking-wider">
+            PATCH v1.1 • HOTFIX
+          </span>
+          <span class="text-[11px] text-muted mt-0.5">
+            Critical spelling bug fix + WIP plan
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-replay"
+            type="button"
+            aria-label="Replay scene"
+            title="Replay scene"
+            class="px-2.5 h-8 rounded-full bg-card border border-cream/10 text-[11px] font-medium text-muted hover:text-cream hover:border-amberGold/40 transition-colors cursor-pointer"
+          >
+            ↺ Replay
+          </button>
+          <button
+            id="btn-sound"
+            type="button"
+            aria-label="Toggle 8-bit sound"
+            class="w-8 h-8 rounded-full bg-card border border-cream/10 text-sm flex items-center justify-center hover:border-amberGold/40 transition-colors cursor-pointer"
+          >
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Objective / Story Strip -->
+      <div class="mb-3 px-3.5 py-2.5 rounded-xl bg-espresso/90 border border-amberGold/25 flex items-center justify-between gap-2">
+        <span id="status-prompt" class="text-xs sm:text-[13px] font-medium text-cream leading-snug">
+          Uh oh... <span class="text-amberGold font-semibold">Princess Arshia</span> is mad. Tap <span class="text-wineLight font-semibold">JUMP</span> to apologize!
+        </span>
+        <span id="step-badge" class="font-pixel text-[8px] text-amberGold bg-wine/25 border border-amberGold/30 px-2 py-1 rounded shrink-0">
+          1/2
+        </span>
+      </div>
+
+      <!-- Responsive 8-Bit Canvas Stage -->
+      <div id="canvas-wrapper" class="w-full aspect-[16/10] rounded-2xl overflow-hidden border-2 border-cream/15 bg-[#140E1F] shadow-inner relative cursor-pointer">
+        <canvas id="scene-canvas"></canvas>
+        <div class="crt-scanlines absolute inset-0"></div>
+      </div>
+
+      <!-- ==================== INTERACTIVE CONTROLS AREA ==================== -->
+
+      <!-- Phase 1 & 2: Jump Action Button -->
+      <div id="controls-jump" class="mt-4 flex flex-col items-center gap-2">
+        <button
+          id="btn-jump"
+          type="button"
+          class="arcade-btn w-full py-4 px-6 rounded-2xl bg-gradient-to-b from-wineLight to-wine border border-amberGold/40 text-cream font-pixel text-xs sm:text-[13px] tracking-wider flex items-center justify-center gap-2.5 cursor-pointer"
+        >
+          <span id="btn-jump-label">JUMP TO APOLOGIZE</span>
+          <span class="text-base font-sans">▲</span>
+        </button>
+        <p class="text-[11px] text-muted">
+          Tap the button, click the scene, or press <span class="text-cream/80 font-medium">Space</span>
+        </p>
+      </div>
+
+      <!-- Phase 3 (Transitioning): Cutscene Status -->
+      <div id="controls-cutscene" class="hidden mt-4 py-3.5 px-4 rounded-2xl bg-espresso/75 border border-cream/10 text-center">
+        <p id="cutscene-caption" class="font-pixel text-[9px] sm:text-[10px] text-amberGold tracking-wider animate-pulse">
+          PULLING UP...
+        </p>
+      </div>
+
+      <!-- Phase 4: Low-Pressure First-Date Ride Choice -->
+      <div id="controls-choice" class="hidden mt-4 space-y-3 animate-enter">
+        <div class="bg-espresso/85 border border-amberGold/25 rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="font-pixel text-[9px] text-amberGold tracking-wider">
+              WIP, SHANTI NAGAR • LOCKED IN
+            </span>
+            <span class="text-[11px] text-muted">Zero pressure</span>
+          </div>
+          <p class="text-sm text-cream leading-relaxed">
+            Now that I've officially fixed your name — want me to pick you up for <strong class="text-amberGold">WIP</strong>, or would you rather just meet directly at the bar? Totally cool either way!
+          </p>
+        </div>
+
+        <div id="choice-options" class="space-y-2.5">
+          <!-- Option 1: Ride -->
+          <button
+            type="button"
+            data-choice="ride"
+            class="pixel-opt w-full text-left p-3.5 cursor-pointer flex items-start gap-3 group"
+          >
+            <span class="text-lg leading-none mt-0.5 shrink-0">🚗</span>
+            <span class="flex-1 min-w-0">
+              <span class="block text-sm font-semibold text-cream group-hover:text-amberGold transition-colors">
+                Sure, pick me up!
+              </span>
+              <span class="block text-xs text-muted mt-0.5">
+                I'll take Passenger Princess duty &amp; aux control
+              </span>
+            </span>
+          </button>
+
+          <!-- Option 2: Meet directly -->
+          <button
+            type="button"
+            data-choice="meet"
+            class="pixel-opt w-full text-left p-3.5 cursor-pointer flex items-start gap-3 group"
+          >
+            <span class="text-lg leading-none mt-0.5 shrink-0">🍷</span>
+            <span class="flex-1 min-w-0">
+              <span class="block text-sm font-semibold text-cream group-hover:text-amberGold transition-colors">
+                I'll meet you at WIP directly
+              </span>
+              <span class="block text-xs text-muted mt-0.5">
+                Prefer to head over myself — grab us a good table!
+              </span>
+            </span>
+          </button>
+
+          <!-- Option 3: Decide later -->
+          <button
+            type="button"
+            data-choice="later"
+            class="pixel-opt w-full text-left p-3.5 cursor-pointer flex items-start gap-3 group"
+          >
+            <span class="text-lg leading-none mt-0.5 shrink-0">⏳</span>
+            <span class="flex-1 min-w-0">
+              <span class="block text-sm font-semibold text-cream group-hover:text-amberGold transition-colors">
+                Let's decide closer to Friday
+              </span>
+              <span class="block text-xs text-muted mt-0.5">
+                Depends on traffic &amp; work — we'll play it by ear
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Phase 5: WhatsApp Confirmation Footer -->
+      <div id="controls-send" class="hidden mt-4 space-y-3 animate-enter">
+        <div class="bg-espresso/85 border border-amberGold/30 rounded-2xl p-4 flex items-start gap-3">
+          <span id="chosen-emoji" class="text-xl leading-none mt-0.5">🍷</span>
+          <div class="flex-1 min-w-0">
+            <p id="chosen-headline" class="text-sm font-semibold text-cream"></p>
+            <p id="chosen-sub" class="text-xs text-muted mt-0.5"></p>
+          </div>
+        </div>
+
+        <a
+          id="btn-whatsapp"
+          href="https://wa.me/919632601656"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-[#1E8E5A] to-[#25D366] hover:from-[#22A367] hover:to-[#2BE06E] text-espresso font-bold text-sm sm:text-base shadow-lg shadow-[#25D366]/20 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2.5 cursor-pointer"
+        >
+          <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .1 5.36.1 11.96c0 2.11.55 4.17 1.6 5.99L0 24l6.22-1.63a11.9 11.9 0 005.84 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.19-1.24-6.19-3.51-8.42zM12.07 21.84h-.01a9.9 9.9 0 01-5.04-1.38l-.36-.21-3.69.97.99-3.6-.24-.37a9.87 9.87 0 01-1.52-5.29c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 012.89 7c0 5.45-4.44 9.87-9.9 9.87zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+          </svg>
+          <span>Send Reply to Addhyan</span>
+        </a>
+
+        <button
+          id="btn-change-choice"
+          type="button"
+          class="w-full py-2.5 px-4 rounded-xl bg-card hover:bg-cream/10 border border-cream/10 text-muted hover:text-cream text-xs font-medium transition-colors cursor-pointer"
+        >
+          ← Change my answer
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 8-BIT SCENE ENGINE & AUDIO ==================== -->
+  <script>
+    // ------------------------------------------------------------------
+    // 1. RETRO 8-BIT WEB AUDIO SYNTHESIZER
+    // ------------------------------------------------------------------
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, dur, type = 'square', delay = 0, vol = 0.07) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+
+    function sfxJump() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(220, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 0.13);
+        gain.gain.setValueAtTime(0.065, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.14);
+      } catch (e) {}
+    }
+
+    function sfxBouquet() {
+      playTone(587.33, 0.08, 'square', 0, 0.07);
+      playTone(783.99, 0.08, 'square', 0.07, 0.07);
+      playTone(659.25, 0.14, 'square', 0.14, 0.06); // Slight comic drop since she's still mad
+    }
+
+    function sfxSwapFix() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => playTone(n, 0.1, 'square', i * 0.075, 0.075));
+    }
+
+    function sfxHonk() {
+      playTone(440, 0.09, 'sawtooth', 0, 0.05);
+      playTone(554.37, 0.09, 'sawtooth', 0, 0.05);
+      playTone(440, 0.12, 'sawtooth', 0.14, 0.05);
+      playTone(554.37, 0.12, 'sawtooth', 0.14, 0.05);
+    }
+
+    function sfxConfirm() {
+      playTone(659.25, 0.08, 'square', 0, 0.07);
+      playTone(880, 0.14, 'square', 0.07, 0.07);
+      playTone(1046.5, 0.22, 'square', 0.15, 0.07);
+    }
+
+    // ------------------------------------------------------------------
+    // 2. SCENE CONSTANTS & STATE MACHINE
+    // ------------------------------------------------------------------
+    const LOGICAL_W = 480;
+    const LOGICAL_H = 300;
+    const GROUND_Y = 246;
+    const BRICK_Y = 122;
+    const BRICK_SIZE = 34;
+    const BRICK_GAP = 6;
+    const BRICK_START_X = 76; // 6 bricks total = 6*34 + 5*6 = 234px (x: 76..310)
+    const ADDHYAN_WHATSAPP_NUMBER = '919632601656';
+
+    const CHOICES = {
+      ride: {
+        emoji: '🚗',
+        headline: 'Passenger Princess mode unlocked!',
+        sub: 'I\'ll drive to WIP — you get full aux control.',
+        waText:
+          'Okay fine, apology accepted (and the spelling fix was cute) 😅\n\nI\'m down for a ride to WIP on Friday — Passenger Princess mode + aux cord unlocked! 🚗🍷',
+      },
+      meet: {
+        emoji: '🍷',
+        headline: 'See you at WIP, Shanti Nagar!',
+        sub: 'I\'ll head there first and grab us a cozy table.',
+        waText:
+          'Apology accepted (finally spelled Arshia right! 😂)\n\nI\'ll meet you directly at WIP, Shanti Nagar on Friday — grab us a good table! 🍷',
+      },
+      later: {
+        emoji: '⏳',
+        headline: 'Flexible Friday vibes locked in!',
+        sub: 'We\'ll check traffic closer to Friday and figure it out.',
+        waText:
+          'Apology accepted for the spelling crime 😂\n\nWIP on Friday sounds great — let\'s decide on the ride closer to Friday depending on traffic! 🍷',
+      },
+    };
+
+    const scene = {
+      // Phases:
+      // 'WAIT_JUMP_1' -> 'JUMPING_1' -> 'WAIT_JUMP_2' -> 'JUMPING_2'
+      // -> 'SWAP_ANIM' -> 'PRINCESS_HAPPY' -> 'CAR_ARRIVE' -> 'CAR_DRIVE_TO_PRINCESS'
+      // -> 'CHOICE' -> 'ENDING'
+      phase: 'WAIT_JUMP_1',
+      tick: 0,
+      phaseTimer: 0,
+      selectedChoice: null,
+
+      mario: {
+        x: 178, // Right under bricks 2 & 3 ('I' and 'S')
+        y: GROUND_Y - 36,
+        vy: 0,
+        facing: 1,
+        inCar: false,
+        visible: true,
+        waving: true,
+      },
+
+      princess: {
+        x: 374,
+        y: GROUND_Y - 38,
+        mood: 'angry', // 'angry' | 'still_angry' | 'happy'
+        inCar: false,
+        speech: 'WHO IS ARISHA?!',
+      },
+
+      bricks: [], // Initialized in resetScene()
+      swapProgress: 0,
+
+      bouquet: {
+        active: false,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        settled: false,
+      },
+
+      car: {
+        visible: false,
+        x: -110,
+        y: GROUND_Y - 30,
+        targetX: 146,
+        wheelAngle: 0,
+        drivingOff: false,
+      },
+
+      particles: [],
+      hearts: [],
+    };
+
+    function brickSlotX(slotIdx) {
+      return BRICK_START_X + slotIdx * (BRICK_SIZE + BRICK_GAP);
+    }
+
+    function resetScene() {
+      scene.phase = 'WAIT_JUMP_1';
+      scene.tick = 0;
+      scene.phaseTimer = 0;
+      scene.selectedChoice = null;
+
+      scene.mario = {
+        x: 178,
+        y: GROUND_Y - 36,
+        vy: 0,
+        facing: 1,
+        inCar: false,
+        visible: true,
+        waving: true,
+      };
+
+      scene.princess = {
+        x: 374,
+        y: GROUND_Y - 38,
+        mood: 'angry',
+        inCar: false,
+        speech: 'WHO IS ARISHA?!',
+      };
+
+      const letters = ['A', 'R', 'I', 'S', 'H', 'A'];
+      scene.bricks = letters.map((ch, i) => ({
+        char: ch,
+        x: brickSlotX(i),
+        y: BRICK_Y,
+        baseX: brickSlotX(i),
+        bumpY: 0,
+        isWrong: i === 2 || i === 3,
+        isFixed: false,
+      }));
+
+      scene.swapProgress = 0;
+      scene.bouquet = { active: false, x: 0, y: 0, vx: 0, vy: 0, settled: false };
+      scene.car = { visible: false, x: -110, y: GROUND_Y - 30, targetX: 146, wheelAngle: 0, drivingOff: false };
+      scene.particles = [];
+      scene.hearts = [];
+
+      updateUIControls();
+    }
+
+    function spawnParticles(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        scene.particles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 4.8,
+          vy: -Math.random() * 4.2 - 1,
+          size: Math.random() * 3.5 + 2.5,
+          color,
+          life: 28 + Math.random() * 18,
+        });
+      }
+    }
+
+    function spawnHeart(x, y) {
+      scene.hearts.push({
+        x: x + (Math.random() - 0.5) * 16,
+        y,
+        vy: -0.7 - Math.random() * 0.4,
+        life: 55,
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // 3. UI CONTROLS SYNC
+    // ------------------------------------------------------------------
+    function updateUIControls() {
+      const promptEl = document.getElementById('status-prompt');
+      const badgeEl = document.getElementById('step-badge');
+      const jumpWrap = document.getElementById('controls-jump');
+      const jumpLabel = document.getElementById('btn-jump-label');
+      const cutWrap = document.getElementById('controls-cutscene');
+      const cutCaption = document.getElementById('cutscene-caption');
+      const choiceWrap = document.getElementById('controls-choice');
+      const sendWrap = document.getElementById('controls-send');
+
+      jumpWrap.classList.add('hidden');
+      cutWrap.classList.add('hidden');
+      choiceWrap.classList.add('hidden');
+      sendWrap.classList.add('hidden');
+
+      if (scene.phase === 'WAIT_JUMP_1' || scene.phase === 'JUMPING_1') {
+        jumpWrap.classList.remove('hidden');
+        jumpLabel.textContent = 'JUMP TO APOLOGIZE';
+        badgeEl.textContent = '1/2';
+        promptEl.innerHTML = 'Uh oh... <span class="text-amberGold font-semibold">Princess Arshia</span> is mad. Tap <span class="text-wineLight font-semibold">JUMP</span> to apologize!';
+      } else if (scene.phase === 'WAIT_JUMP_2' || scene.phase === 'JUMPING_2') {
+        jumpWrap.classList.remove('hidden');
+        jumpLabel.textContent = 'JUMP TO FIX SPELLING';
+        badgeEl.textContent = '2/2';
+        promptEl.innerHTML = 'Flowers didn\'t fool her! <span class="text-amberGold font-semibold">Jump again</span> to swap the letters!';
+      } else if (scene.phase === 'SWAP_ANIM' || scene.phase === 'PRINCESS_HAPPY') {
+        cutWrap.classList.remove('hidden');
+        cutCaption.textContent = 'PATCHING ARISHA → ARSHIA...';
+        badgeEl.textContent = 'FIXED!';
+        promptEl.innerHTML = '<span class="text-amberGold font-semibold">ARSHIA</span> officially patched! Crisis averted.';
+      } else if (scene.phase === 'CAR_ARRIVE' || scene.phase === 'CAR_DRIVE_TO_PRINCESS') {
+        cutWrap.classList.remove('hidden');
+        cutCaption.textContent = 'BEEP BEEP! PULLING UP...';
+        badgeEl.textContent = 'WIP';
+        promptEl.innerHTML = 'Mario\'s pulling up with a <span class="text-amberGold font-semibold">Friday night</span> offer...';
+      } else if (scene.phase === 'CHOICE') {
+        choiceWrap.classList.remove('hidden');
+        badgeEl.textContent = 'YOUR PICK';
+        promptEl.innerHTML = 'Pick whatever feels most comfortable for <span class="text-amberGold font-semibold">Friday</span>!';
+      } else if (scene.phase === 'ENDING') {
+        sendWrap.classList.remove('hidden');
+        badgeEl.textContent = 'LOCKED';
+        promptEl.innerHTML = '<span class="text-amberGold font-semibold">Friday at WIP</span> is set! Send your pick to Addhyan.';
+      }
+    }
+
+    function triggerJump() {
+      if (scene.phase === 'WAIT_JUMP_1') {
+        scene.phase = 'JUMPING_1';
+        scene.mario.waving = false;
+        scene.mario.vy = -10.8;
+        sfxJump();
+      } else if (scene.phase === 'WAIT_JUMP_2') {
+        scene.phase = 'JUMPING_2';
+        scene.mario.waving = false;
+        scene.mario.vy = -10.8;
+        sfxJump();
+      }
+    }
+
+    function handleChoiceSelect(choiceKey) {
+      const cfg = CHOICES[choiceKey];
+      if (!cfg) return;
+
+      scene.selectedChoice = choiceKey;
+      scene.phase = 'ENDING';
+      scene.phaseTimer = 0;
+      sfxConfirm();
+
+      // Update WhatsApp confirmation card
+      document.getElementById('chosen-emoji').textContent = cfg.emoji;
+      document.getElementById('chosen-headline').textContent = cfg.headline;
+      document.getElementById('chosen-sub').textContent = cfg.sub;
+
+      const waBtn = document.getElementById('btn-whatsapp');
+      waBtn.href = `https://wa.me/${ADDHYAN_WHATSAPP_NUMBER}?text=${encodeURIComponent(cfg.waText)}`;
+
+      // Trigger tailored canvas ending
+      if (choiceKey === 'ride') {
+        scene.princess.inCar = true;
+        scene.princess.speech = 'SHOTGUN + AUX!';
+        scene.car.drivingOff = true;
+        spawnHeart(scene.car.x + 54, scene.car.y - 16);
+        spawnHeart(scene.car.x + 68, scene.car.y - 22);
+      } else if (choiceKey === 'meet') {
+        scene.princess.inCar = false;
+        scene.princess.speech = 'SEE YOU AT WIP!';
+        scene.car.drivingOff = true;
+        spawnParticles(scene.princess.x + 12, scene.princess.y, '#E5A952', 12);
+      } else {
+        scene.princess.inCar = false;
+        scene.princess.speech = 'SEE YOU FRIDAY!';
+        scene.car.drivingOff = false;
+        spawnHeart(scene.princess.x + 12, scene.princess.y - 8);
+      }
+
+      updateUIControls();
+    }
+
+    // ------------------------------------------------------------------
+    // 4. ANIMATION & PHYSICS UPDATE LOOP
+    // ------------------------------------------------------------------
+    function updateScene() {
+      scene.tick += 1;
+
+      // Update particles
+      scene.particles = scene.particles.filter((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.2;
+        p.life -= 1;
+        return p.life > 0;
+      });
+
+      // Update hearts
+      scene.hearts = scene.hearts.filter((h) => {
+        h.y += h.vy;
+        h.life -= 1;
+        return h.life > 0;
+      });
+
+      // Decay brick bumps
+      scene.bricks.forEach((b) => {
+        if (b.bumpY < 0) {
+          b.bumpY += 1.4;
+          if (b.bumpY > 0) b.bumpY = 0;
+        }
+      });
+
+      // Update bouquet pop-out arc
+      if (scene.bouquet.active && !scene.bouquet.settled) {
+        scene.bouquet.x += scene.bouquet.vx;
+        scene.bouquet.y += scene.bouquet.vy;
+        scene.bouquet.vy += 0.26;
+        if (scene.bouquet.y >= GROUND_Y - 22) {
+          scene.bouquet.y = GROUND_Y - 22;
+          scene.bouquet.settled = true;
+        }
+      }
+
+      const m = scene.mario;
+
+      // ---- PHASE: JUMPING 1 (Bouquet pops out of wrong letter) ----
+      if (scene.phase === 'JUMPING_1') {
+        m.y += m.vy;
+        m.vy += 0.56;
+
+        // Hit the bottom of the 'I' brick (index 2)
+        if (m.vy < 0 && m.y <= BRICK_Y + BRICK_SIZE - 2) {
+          m.y = BRICK_Y + BRICK_SIZE;
+          m.vy = 1.6;
+          scene.bricks[2].bumpY = -11;
+          sfxBouquet();
+
+          // Launch pixel bouquet toward Princess
+          scene.bouquet = {
+            active: true,
+            x: scene.bricks[2].x + 10,
+            y: BRICK_Y - 12,
+            vx: 2.7,
+            vy: -4.8,
+            settled: false,
+          };
+          spawnParticles(scene.bricks[2].x + 17, BRICK_Y, '#FF6B9D', 14);
+          scene.princess.mood = 'still_angry';
+          scene.princess.speech = 'NICE FLOWERS. STILL WRONG.';
+        }
+
+        if (m.y >= GROUND_Y - 36) {
+          m.y = GROUND_Y - 36;
+          m.vy = 0;
+          m.waving = true;
+          scene.phase = 'WAIT_JUMP_2';
+          updateUIControls();
+        }
+      }
+
+      // ---- PHASE: JUMPING 2 (Bonks to trigger letter swap) ----
+      else if (scene.phase === 'JUMPING_2') {
+        m.y += m.vy;
+        m.vy += 0.56;
+
+        if (m.vy < 0 && m.y <= BRICK_Y + BRICK_SIZE - 2) {
+          m.y = BRICK_Y + BRICK_SIZE;
+          m.vy = 1.6;
+          scene.bricks[2].bumpY = -12;
+          scene.bricks[3].bumpY = -12;
+          sfxSwapFix();
+          spawnParticles(scene.bricks[2].x + 36, BRICK_Y + 10, '#E5A952', 20);
+          scene.phase = 'SWAP_ANIM';
+          scene.swapProgress = 0;
+          updateUIControls();
+        }
+      }
+
+      // ---- PHASE: SWAP_ANIM ('I' and 'S' smoothly arc and swap) ----
+      else if (scene.phase === 'SWAP_ANIM') {
+        // Finish Mario landing
+        if (m.y < GROUND_Y - 36) {
+          m.y += m.vy;
+          m.vy += 0.56;
+          if (m.y >= GROUND_Y - 36) {
+            m.y = GROUND_Y - 36;
+            m.vy = 0;
+          }
+        }
+
+        scene.swapProgress += 0.032;
+        const t = Math.min(1, scene.swapProgress);
+        // Smooth ease-in-out
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+        const x2 = brickSlotX(2);
+        const x3 = brickSlotX(3);
+
+        // Brick 2 ('I') arcs up-right into slot 3
+        scene.bricks[2].x = x2 + (x3 - x2) * ease;
+        scene.bricks[2].y = BRICK_Y - Math.sin(t * Math.PI) * 28;
+
+        // Brick 3 ('S') arcs down-left into slot 2
+        scene.bricks[3].x = x3 + (x2 - x3) * ease;
+        scene.bricks[3].y = BRICK_Y + Math.sin(t * Math.PI) * 22;
+
+        if (t >= 1) {
+          scene.bricks[2].x = x3;
+          scene.bricks[2].y = BRICK_Y;
+          scene.bricks[3].x = x2;
+          scene.bricks[3].y = BRICK_Y;
+          scene.bricks.forEach((b) => {
+            b.isWrong = false;
+            b.isFixed = true;
+          });
+
+          scene.princess.mood = 'happy';
+          scene.princess.speech = 'FINALLY!';
+          spawnHeart(scene.princess.x + 12, scene.princess.y - 12);
+          spawnParticles(x2 + 34, BRICK_Y + 16, '#E5A952', 18);
+
+          scene.phase = 'PRINCESS_HAPPY';
+          scene.phaseTimer = 0;
+        }
+      }
+
+      // ---- PHASE: PRINCESS_HAPPY (Let "FINALLY!" land for a beat) ----
+      else if (scene.phase === 'PRINCESS_HAPPY') {
+        scene.phaseTimer += 1;
+        if (scene.phaseTimer === 24) {
+          spawnHeart(scene.princess.x + 14, scene.princess.y - 10);
+        }
+        if (scene.phaseTimer >= 82) {
+          scene.phase = 'CAR_ARRIVE';
+          scene.phaseTimer = 0;
+          scene.car.visible = true;
+          scene.car.x = -110;
+          sfxHonk();
+          updateUIControls();
+        }
+      }
+
+      // ---- PHASE: CAR_ARRIVE (Car pulls up to Mario) ----
+      else if (scene.phase === 'CAR_ARRIVE') {
+        scene.car.x += 4.2;
+        scene.car.wheelAngle += 0.35;
+
+        if (scene.car.x >= m.x - 28) {
+          scene.car.x = m.x - 28;
+          m.inCar = true;
+          m.waving = false;
+          scene.bouquet.active = false;
+          scene.phase = 'CAR_DRIVE_TO_PRINCESS';
+          scene.phaseTimer = 0;
+        }
+      }
+
+      // ---- PHASE: CAR_DRIVE_TO_PRINCESS (Mario drives up to Princess) ----
+      else if (scene.phase === 'CAR_DRIVE_TO_PRINCESS') {
+        const stopX = scene.princess.x - 106;
+        if (scene.car.x < stopX) {
+          scene.car.x += 2.6;
+          scene.car.wheelAngle += 0.25;
+        } else {
+          scene.car.x = stopX;
+          scene.phaseTimer += 1;
+          if (scene.phaseTimer === 10) {
+            sfxHonk();
+          }
+          if (scene.phaseTimer >= 26) {
+            scene.phase = 'CHOICE';
+            scene.princess.speech = '';
+            updateUIControls();
+          }
+        }
+      }
+
+      // ---- PHASE: ENDING ----
+      else if (scene.phase === 'ENDING') {
+        scene.phaseTimer += 1;
+        if (scene.car.drivingOff && scene.car.x < LOGICAL_W + 30) {
+          scene.car.x += 3.4;
+          scene.car.wheelAngle += 0.32;
+          if (scene.tick % 14 === 0) {
+            spawnParticles(scene.car.x + 4, scene.car.y + 22, 'rgba(246, 239, 230, 0.5)', 3);
+          }
+        }
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // 5. PIXEL ART CANVAS RENDERER
+    // ------------------------------------------------------------------
+    const canvas = document.getElementById('scene-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    }
+
+    function drawSpeechBubble(c, anchorX, anchorY, text, accentColor = '#F6EFE6') {
+      if (!text) return;
+      c.save();
+      c.font = '8px "Press Start 2P", monospace';
+      const textW = c.measureText(text).width;
+      const padX = 10;
+      const boxW = textW + padX * 2;
+      const boxH = 24;
+
+      // Clamp inside logical viewport
+      let bx = Math.round(anchorX - boxW / 2);
+      if (bx < 8) bx = 8;
+      if (bx + boxW > LOGICAL_W - 8) bx = LOGICAL_W - 8 - boxW;
+      const by = Math.round(anchorY - boxH - 10);
+
+      // Bubble body
+      c.fillStyle = '#120D1D';
+      c.fillRect(bx, by, boxW, boxH);
+      c.strokeStyle = accentColor;
+      c.lineWidth = 2;
+      c.strokeRect(bx, by, boxW, boxH);
+
+      // Little pixel pointer tail
+      const tailX = Math.max(bx + 10, Math.min(bx + boxW - 14, anchorX));
+      c.fillStyle = '#120D1D';
+      c.fillRect(tailX, by + boxH - 1, 6, 5);
+      c.fillStyle = accentColor;
+      c.fillRect(tailX - 2, by + boxH, 2, 5);
+      c.fillRect(tailX + 6, by + boxH, 2, 3);
+      c.fillRect(tailX, by + boxH + 4, 6, 2);
+
+      // Text
+      c.fillStyle = accentColor;
+      c.textAlign = 'center';
+      c.fillText(text, bx + boxW / 2, by + 16);
+      c.restore();
+    }
+
+    function drawPixelMario(c, x, y, waving, inCar) {
+      c.save();
+      c.translate(Math.round(x), Math.round(y));
+
+      // Red cap
+      c.fillStyle = '#E03C31';
+      c.fillRect(3, 0, 18, 6);
+      c.fillRect(1, 5, 22, 3);
+
+      // Face
+      c.fillStyle = '#F7C99B';
+      c.fillRect(4, 8, 16, 10);
+
+      // Hair & Mustache
+      c.fillStyle = '#3B2014';
+      c.fillRect(3, 8, 4, 6);
+      c.fillRect(14, 14, 8, 3);
+      // Eye
+      c.fillStyle = '#130F0E';
+      c.fillRect(15, 10, 2, 3);
+
+      // Waving right arm
+      if (waving && !inCar) {
+        const waveUp = Math.sin(scene.tick * 0.22) > 0;
+        c.fillStyle = '#E03C31';
+        c.fillRect(21, waveUp ? 10 : 14, 5, 7);
+        c.fillStyle = '#F7C99B';
+        c.fillRect(22, waveUp ? 7 : 12, 4, 4);
+      }
+
+      if (!inCar) {
+        // Torso & overalls
+        c.fillStyle = '#E03C31';
+        c.fillRect(2, 18, 20, 10);
+        c.fillStyle = '#2563EB';
+        c.fillRect(5, 18, 14, 13);
+        c.fillStyle = '#E5A952';
+        c.fillRect(7, 21, 2, 2);
+        c.fillRect(15, 21, 2, 2);
+        // Shoes
+        c.fillStyle = '#4B2817';
+        c.fillRect(4, 30, 7, 6);
+        c.fillRect(13, 30, 7, 6);
+      } else {
+        // Upper torso peeking out of convertible
+        c.fillStyle = '#E03C31';
+        c.fillRect(3, 18, 18, 8);
+      }
+
+      c.restore();
+    }
+
+    function drawPixelPrincess(c, x, y, mood, inCar) {
+      c.save();
+      c.translate(Math.round(x), Math.round(y));
+
+      // Little gold crown
+      c.fillStyle = '#E5A952';
+      c.fillRect(7, -5, 10, 5);
+      c.fillRect(7, -7, 2, 2);
+      c.fillRect(11, -8, 2, 3);
+      c.fillRect(15, -7, 2, 2);
+
+      // Long dark hair (facing left toward Mario)
+      c.fillStyle = '#2A1812';
+      c.fillRect(4, 0, 17, 7);
+      c.fillRect(15, 6, 7, 16);
+      c.fillRect(3, 4, 3, 9);
+
+      // Face
+      c.fillStyle = '#F7C99B';
+      c.fillRect(5, 6, 12, 11);
+
+      // Eyes & expression
+      c.fillStyle = '#130F0E';
+      c.fillRect(7, 10, 2, 3);
+      c.fillRect(12, 10, 2, 3);
+
+      if (mood === 'angry' || mood === 'still_angry') {
+        // Furrowed angry eyebrows
+        c.fillStyle = '#2A1812';
+        c.fillRect(6, 8, 4, 2);
+        c.fillRect(11, 8, 4, 2);
+        c.fillRect(9, 9, 2, 2);
+        // Frown
+        c.fillStyle = '#9E2A3B';
+        c.fillRect(8, 14, 5, 2);
+
+        // Pulsing anime-style angry red puff above head
+        const puff = Math.sin(scene.tick * 0.25) > 0 ? 1 : 0;
+        c.fillStyle = '#EF4444';
+        c.fillRect(22, -4 - puff, 6, 2);
+        c.fillRect(24, -6 - puff, 2, 6);
+      } else {
+        // Happy rosy cheeks & smile
+        c.fillStyle = '#F472B6';
+        c.fillRect(6, 13, 2, 2);
+        c.fillRect(13, 13, 2, 2);
+        c.fillStyle = '#9E2A3B';
+        c.fillRect(9, 14, 4, 2);
+      }
+
+      if (!inCar) {
+        // Cute rose-pink pixel dress
+        c.fillStyle = '#E85D88';
+        c.fillRect(5, 17, 14, 7);
+        c.fillStyle = '#F472B6';
+        c.fillRect(3, 24, 18, 10);
+        c.fillStyle = '#C84356';
+        c.fillRect(6, 19, 12, 2); // Sash
+
+        // Crossed arms / foot tap when angry
+        if (mood === 'angry' || mood === 'still_angry') {
+          const tap = Math.sin(scene.tick * 0.3) > 0 ? -1 : 0;
+          c.fillStyle = '#F6EFE6';
+          c.fillRect(5, 34 + tap, 5, 4);
+          c.fillRect(13, 34, 5, 4);
+        } else {
+          c.fillStyle = '#F6EFE6';
+          c.fillRect(6, 34, 5, 4);
+          c.fillRect(13, 34, 5, 4);
+        }
+      } else {
+        // Dress top peeking out of passenger seat
+        c.fillStyle = '#E85D88';
+        c.fillRect(5, 17, 14, 8);
+      }
+
+      c.restore();
+    }
+
+    function drawPixelBouquet(c, x, y) {
+      c.save();
+      c.translate(Math.round(x), Math.round(y));
+      // Paper wrap cone
+      c.fillStyle = '#F6EFE6';
+      c.fillRect(5, 10, 8, 9);
+      c.fillStyle = '#E5A952';
+      c.fillRect(6, 12, 6, 2); // Ribbon
+      // Stems/leaves
+      c.fillStyle = '#22C55E';
+      c.fillRect(3, 6, 12, 5);
+      // Roses/flowers
+      c.fillStyle = '#EF4444';
+      c.fillRect(2, 2, 5, 5);
+      c.fillStyle = '#F472B6';
+      c.fillRect(7, 0, 5, 5);
+      c.fillStyle = '#FACC15';
+      c.fillRect(11, 3, 5, 5);
+      c.restore();
+    }
+
+    function drawPixelCar(c, car) {
+      const x = Math.round(car.x);
+      const y = Math.round(car.y);
+      const bounce = scene.car.drivingOff || scene.phase === 'CAR_ARRIVE' || scene.phase === 'CAR_DRIVE_TO_PRINCESS'
+        ? Math.sin(scene.tick * 0.5) * 1.2
+        : 0;
+
+      c.save();
+      c.translate(x, Math.round(y + bounce));
+
+      // Draw Mario inside driver's seat
+      if (scene.mario.inCar) {
+        drawPixelMario(c, 22, -16, false, true);
+      }
+      // Draw Princess in passenger seat if she chose a ride
+      if (scene.princess.inCar) {
+        drawPixelPrincess(c, 50, -17, 'happy', true);
+      }
+
+      // Windshield
+      c.fillStyle = '#93C5FD';
+      c.fillRect(68, -6, 6, 10);
+      c.fillStyle = '#E5A952';
+      c.fillRect(67, -7, 8, 2);
+
+      // Convertible body (retro wine-red)
+      c.fillStyle = '#C84356';
+      c.fillRect(4, 4, 84, 16);
+      c.fillStyle = '#9E2A3B';
+      c.fillRect(0, 12, 92, 10);
+
+      // Gold racing stripe
+      c.fillStyle = '#E5A952';
+      c.fillRect(4, 11, 84, 2);
+
+      // Headlight & Tail light
+      c.fillStyle = '#FEF08A';
+      c.fillRect(88, 8, 5, 6);
+      c.fillStyle = '#EF4444';
+      c.fillRect(0, 8, 4, 5);
+
+      // Wheels
+      [18, 72].forEach((wx) => {
+        c.fillStyle = '#130F0E';
+        c.beginPath();
+        c.arc(wx, 23, 9, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#D6CCC2';
+        c.beginPath();
+        c.arc(wx, 23, 4, 0, Math.PI * 2);
+        c.fill();
+      });
+
+      c.restore();
+    }
+
+    function drawFrame() {
+      if (!ctx) return;
+
+      const scaleX = canvas.width / LOGICAL_W;
+      const scaleY = canvas.height / LOGICAL_H;
+
+      ctx.save();
+      ctx.scale(scaleX, scaleY);
+
+      // 1. Bengaluru Night Sky
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+      skyGrad.addColorStop(0, '#140E1F');
+      skyGrad.addColorStop(0.65, '#25172B');
+      skyGrad.addColorStop(1, '#3D222B');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      // Twinkling Stars
+      ctx.fillStyle = '#F6EFE6';
+      for (let i = 0; i < 22; i++) {
+        const sx = (i * 71 + 19) % LOGICAL_W;
+        const sy = (i * 37 + 14) % 105;
+        ctx.globalAlpha = 0.25 + ((Math.sin(scene.tick * 0.05 + i) + 1) * 0.5) * 0.65;
+        ctx.fillRect(sx, sy, 2, 2);
+      }
+      ctx.globalAlpha = 1;
+
+      // Distant WIP Bar Glow Sign on Far Right
+      ctx.fillStyle = '#241828';
+      ctx.fillRect(410, GROUND_Y - 76, 62, 76);
+      ctx.fillStyle = '#140E1F';
+      ctx.fillRect(418, GROUND_Y - 62, 46, 20);
+      ctx.strokeStyle = '#E5A952';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(418, GROUND_Y - 62, 46, 20);
+      ctx.fillStyle = '#E5A952';
+      ctx.font = '9px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('WIP', 441, GROUND_Y - 48);
+      // Warm glowing door
+      ctx.fillStyle = 'rgba(229, 169, 82, 0.35)';
+      ctx.fillRect(431, GROUND_Y - 28, 20, 28);
+
+      // Ground Bricks
+      ctx.fillStyle = '#6B3424';
+      ctx.fillRect(0, GROUND_Y, LOGICAL_W, LOGICAL_H - GROUND_Y);
+      ctx.fillStyle = '#3A7D44';
+      ctx.fillRect(0, GROUND_Y, LOGICAL_W, 7);
+      ctx.fillStyle = '#4B2218';
+      for (let bx = 0; bx < LOGICAL_W; bx += 24) {
+        ctx.fillRect(bx, GROUND_Y + 7, 2, LOGICAL_H - GROUND_Y);
+      }
+      ctx.fillRect(0, GROUND_Y + 26, LOGICAL_W, 2);
+
+      // 2. FLOATING NAME BRICKS ("ARISHA" -> "ARSHIA")
+      scene.bricks.forEach((b) => {
+        const bx = Math.round(b.x);
+        const by = Math.round(b.y + b.bumpY);
+
+        // Brick color: wrong letters glow subtle wine-red; fixed letters shine amber-gold
+        if (b.isFixed) {
+          ctx.fillStyle = '#E5A952';
+        } else if (b.isWrong) {
+          const flash = Math.sin(scene.tick * 0.14) > 0;
+          ctx.fillStyle = flash ? '#C84356' : '#9E2A3B';
+        } else {
+          ctx.fillStyle = '#B87643';
+        }
+
+        ctx.fillRect(bx, by, BRICK_SIZE, BRICK_SIZE);
+        ctx.strokeStyle = '#130F0E';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx + 1, by + 1, BRICK_SIZE - 2, BRICK_SIZE - 2);
+
+        // Rivets
+        ctx.fillStyle = '#130F0E';
+        ctx.fillRect(bx + 4, by + 4, 2, 2);
+        ctx.fillRect(bx + BRICK_SIZE - 6, by + 4, 2, 2);
+        ctx.fillRect(bx + 4, by + BRICK_SIZE - 6, 2, 2);
+        ctx.fillRect(bx + BRICK_SIZE - 6, by + BRICK_SIZE - 6, 2, 2);
+
+        // Letter
+        ctx.fillStyle = b.isFixed ? '#130F0E' : '#F6EFE6';
+        ctx.font = 'bold 15px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(b.char, bx + BRICK_SIZE / 2 + 1, by + 24);
+      });
+
+      // Little bouncing arrow under the wrong letters during Jump 1 & 2
+      if (scene.phase === 'WAIT_JUMP_1' || scene.phase === 'WAIT_JUMP_2') {
+        const bob = Math.sin(scene.tick * 0.14) * 3;
+        ctx.fillStyle = '#E5A952';
+        ctx.font = '8px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('▲', brickSlotX(2) + BRICK_SIZE + 3, BRICK_Y + BRICK_SIZE + 14 + bob);
+      }
+
+      // 3. BOUQUET (if popped out)
+      if (scene.bouquet.active) {
+        drawPixelBouquet(ctx, scene.bouquet.x, scene.bouquet.y);
+      }
+
+      // 4. MARIO (on foot)
+      if (!scene.mario.inCar) {
+        drawPixelMario(ctx, scene.mario.x, scene.mario.y, scene.mario.waving, false);
+      }
+
+      // 5. PRINCESS ARSHIA (on foot)
+      if (!scene.princess.inCar) {
+        drawPixelPrincess(ctx, scene.princess.x, scene.princess.y, scene.princess.mood, false);
+      }
+
+      // 6. CAR (with Mario, and optionally Princess)
+      if (scene.car.visible) {
+        drawPixelCar(ctx, scene.car);
+      }
+
+      // 7. SPEECH BUBBLES
+      if (scene.princess.speech) {
+        const bubbleColor = scene.princess.mood === 'happy' ? '#E5A952' : '#F472B6';
+        const anchorX = scene.princess.inCar ? scene.car.x + 60 : scene.princess.x + 12;
+        const anchorY = scene.princess.inCar ? scene.car.y - 22 : scene.princess.y - 12;
+        drawSpeechBubble(ctx, anchorX, anchorY, scene.princess.speech, bubbleColor);
+      }
+
+      if (scene.phase === 'CHOICE') {
+        drawSpeechBubble(ctx, scene.car.x + 42, scene.car.y - 22, 'NEED A RIDE TO WIP?', '#E5A952');
+      }
+
+      // 8. PARTICLES & HEARTS
+      scene.particles.forEach((p) => {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      });
+
+      scene.hearts.forEach((h) => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, h.life / 20);
+        ctx.fillStyle = '#F472B6';
+        ctx.fillRect(h.x, h.y + 2, 4, 4);
+        ctx.fillRect(h.x + 4, h.y + 2, 4, 4);
+        ctx.fillRect(h.x + 1, h.y + 5, 6, 3);
+        ctx.fillRect(h.x + 3, h.y + 8, 2, 2);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function loop() {
+      updateScene();
+      drawFrame();
+      requestAnimationFrame(loop);
+    }
+
+    // ------------------------------------------------------------------
+    // 6. EVENT LISTENERS & BOOTSTRAP
+    // ------------------------------------------------------------------
+    document.getElementById('btn-jump').addEventListener('click', triggerJump);
+    document.getElementById('canvas-wrapper').addEventListener('click', triggerJump);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        if (scene.phase === 'WAIT_JUMP_1' || scene.phase === 'WAIT_JUMP_2') {
+          e.preventDefault();
+          triggerJump();
+        }
+      }
+    });
+
+    document.querySelectorAll('#choice-options button[data-choice]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        handleChoiceSelect(btn.getAttribute('data-choice'));
+      });
+    });
+
+    document.getElementById('btn-change-choice').addEventListener('click', () => {
+      scene.phase = 'CHOICE';
+      scene.princess.inCar = false;
+      scene.princess.speech = '';
+      scene.car.drivingOff = false;
+      scene.car.x = scene.princess.x - 106;
+      updateUIControls();
+    });
+
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      resetScene();
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = function () {
+      resetScene();
+      resizeCanvas();
+      loop();
+    };
+  </script>
+</body>
+</html>
